@@ -9,8 +9,8 @@ import com.svi.solitaire.game.GameState;
 import com.svi.solitaire.model.Card;
 
 /**
- * The board as a player sees it, with face-down cards hidden. The solver scores moves from it,
- * so it never looks at hidden cards.
+ * The board as a player sees it, with face-down cards hidden. The solver scores moves only from
+ * this view, so a hidden card never changes which move it picks.
  *
  * @param stockSize the number of cards in the stock
  * @param waste the waste cards, bottom first

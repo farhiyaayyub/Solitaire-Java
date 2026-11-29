@@ -56,7 +56,7 @@ public final class MoveValidator {
     }
 
     /**
-     * A one-card move needs exactly 1 card, valid indexes, a non-empty source, and a destination
+     * A one-card move needs exactly 1 card, existing piles, a non-empty source, and a destination
      * that accepts the source's top card.
      */
     private boolean isLegalSingleCardMove(GameState board, Move move) {

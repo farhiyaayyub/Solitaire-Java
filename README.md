@@ -27,13 +27,22 @@ and `./demo-validation.ps1` checks every valid and invalid card file.
 `random`, `simulate`, and `compare` also accept a move limit for one run, for example `random --compact 5000` or
 `simulate 100 5000`.
 
+Two options may be added anywhere on the command line:
+
+- `--draw3` plays Draw 3 instead of Draw 1 (`random`, `simulate`, `compare`, and `manual`), for example
+  `simulate 100 --draw3`.
+- `--no-color` prints plain text without color codes, for example to save the output to a file:
+  `java -jar target/klondike-solitaire-1.0.0.jar simulate 100 --no-color > results.txt`.
+
 Exit codes: `0` success, `1` file or game error, `2` invalid input or invalid settings.
 
 ### Interactive menu
 
 1. **Deck:** `[1]` new standard deck, or `[2]` card file (errors are shown in red, and you can retry).
-2. **Shuffle:** `[1]` Random or `[2]` Perfect Shuffle, then In-Faro or Out-Faro. Card files also offer `[3]` No
-   shuffle.
+2. **Shuffle:** `[1]` Random or `[2]` Perfect Shuffle. For a perfect shuffle, choose In-Faro or Out-Faro, how
+   many times to shuffle (up to 52 for In-Faro and 8 for Out-Faro, after which the deck is back in order), and,
+   for a standard deck, whether to start from an ordered deck or a randomly mixed one. Card files also offer
+   `[3]` No shuffle.
 3. **Draw:** `[1]` Draw 1 or `[3]` Draw 3.
 4. **Mode (standard deck only):** watch one game, or test the win rate over 1 to 100 games.
 
@@ -139,10 +148,16 @@ tableau card can still need it to build on.
 **Replay check.** The solver plays on its own copy of the board. `GameController` then replays every chosen move on
 the real game through `SolitaireGame.play()`, which validates each move again.
 
+**Honest play.** Moves are scored only from the `ObservableBoard`. The one-move look-ahead on a copy of the real
+board is used only to ask "has this position been reached before?". A move that turns over a hidden card always
+leads to a new position, whatever the card is, so a hidden card can never change which move is chosen.
+
 ### 2. Move generation: generate and test (`MoveGenerator`)
 
-Every candidate move is built with a factory method of `Move` (`Move.tableauToTableau(from, to, count)`,
-`Move.wasteToFoundation(suit)`, `Move.draw(count)`, ...) and kept only if `MoveValidator` says it is legal. Only
+A `Move` names its two piles with a `PileRef` (a `PileType` such as `TABLEAU` or `FOUNDATION`, and an index), and
+each `MoveType` knows which kinds of pile it connects, so a mismatched move cannot be created. Every candidate move
+is built with a factory method of `Move` (`Move.tableauToTableau(from, to, count)`, `Move.wasteToFoundation(suit)`,
+`Move.draw(count)`, ...) and kept only if `MoveValidator` says it is legal. Only
 column-to-column moves try more than one card (every count up to the column size). The order is fixed, so the same
 board always gives the same list.
 
@@ -153,9 +168,11 @@ board always gives the same list.
   **In-Faro** takes the second half first (the top card moves to position 2); **Out-Faro** takes the first half first
   (the top and bottom cards stay in place). The two classes differ only in `startsWithSecondHalf()`.
 - **No shuffle:** keeps the card file's order.
-- A Faro shuffle is not random, so on a standard deck it is applied after one random shuffle
-  (`ShuffleConfiguration.randomStart`); otherwise every game would be the same deal. On a card file, the file order
-  is used directly.
+- `ShuffleConfiguration` holds the shuffle, how many times to apply it, and whether to mix the deck randomly
+  first. Starting from an ordered deck shows exactly what a perfect shuffle does; after 8 Out-Faro or 52 In-Faro
+  shuffles the deck is back in its first order. A Faro shuffle is not random, so in a win-rate test from an
+  ordered deck each game uses one more shuffle than the one before, which gives every game a different deal. On
+  a card file, the file order is used directly.
 - After any shuffle, a new `Deck` is built, which checks again for exactly 52 distinct cards.
 
 ### 4. Deal (`GameState.deal`)
@@ -168,7 +185,7 @@ up. The remaining 24 cards go to the stock face down. The board is then checked 
 | What | Where | How |
 | --- | --- | --- |
 | Settings | `GameConfig.load()` | Known names only, whole numbers, at least 1 |
-| Command and arguments | `Command.parse()` | Known command, argument count, `--compact`/`--verbose`, whole numbers |
+| Command and arguments | `Command.parse()` | Known command, argument count, `--compact`/`--verbose`, `--draw3`, whole numbers |
 | Card file | `CardFileLoader` | Line by line: `suit-rank` format, known suit and rank, no duplicate (`HashSet`), exactly 52; every error names its line |
 | Deck after a shuffle | `Deck` constructor | No duplicate, exactly 52 |
 | Each move | `MoveValidator`, each pile's `accepts()` | The rules above; `count` must be 1 except between columns and for draws |
@@ -190,7 +207,7 @@ Out-Faro rows apply their perfect shuffle to the same decks, so only the shuffle
 com/svi/solitaire/
   Main                              entry point: reads the settings and runs the command
   config/       GameConfig                 reads and checks the settings files
-  enums/        Rank, Suit, GameStatus, MoveType, MoveScore, DrawMode, PlayMode, Command
+  enums/        Rank, Suit, GameStatus, MoveType, MoveScore, PileType, DrawMode, PlayMode, Command
   model/        Card, Deck
   pile/         CardPile (abstract) <- StockPile, WastePile, TableauPile, FoundationPile
   shuffle/      ShuffleStrategyIfc (interface) <- RandomShuffle, NoShuffle, FaroShuffle (abstract) <- InFaroShuffle,
