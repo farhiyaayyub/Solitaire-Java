@@ -33,14 +33,15 @@ public final class SimulationRunner {
     }
 
     /**
-     * Plays Draw 1 games on new random deals and prints one line per game and a summary.
+     * Plays games on new random deals and prints one line per game and a summary.
      *
      * @param gameCount the number of games
+     * @param drawMode Draw 1 or Draw 3
      * @throws IllegalArgumentException if gameCount is below 1
      */
-    public void simulate(int gameCount) {
+    public void simulate(int gameCount, DrawMode drawMode) {
         ShuffleConfiguration random = ShuffleConfiguration.RANDOM;
-        run(random, shuffledDecks(gameCount, random), DrawMode.ONE, true);
+        run(random, shuffledDecks(gameCount, random), drawMode, true);
     }
 
     /**
@@ -48,15 +49,16 @@ public final class SimulationRunner {
      * shuffle, and prints a report for each.
      *
      * @param gameCount the number of decks
+     * @param drawMode Draw 1 or Draw 3
      * @throws IllegalArgumentException if gameCount is below 1
      */
-    public void compare(int gameCount) {
+    public void compare(int gameCount, DrawMode drawMode) {
         List<Deck> randomDecks = shuffledDecks(gameCount, ShuffleConfiguration.RANDOM);
-        run(ShuffleConfiguration.RANDOM, randomDecks, DrawMode.ONE, true);
+        run(ShuffleConfiguration.RANDOM, randomDecks, drawMode, true);
         for (ShuffleType faro : List.of(ShuffleType.IN, ShuffleType.OUT)) {
-            ShuffleConfiguration configuration = new ShuffleConfiguration(faro, false);
+            ShuffleConfiguration configuration = new ShuffleConfiguration(faro, 1, false);
             run(configuration, randomDecks.stream().map(configuration::prepareDeck).toList(),
-                    DrawMode.ONE, true);
+                    drawMode, true);
         }
     }
 
@@ -110,7 +112,7 @@ public final class SimulationRunner {
     }
 
     /**
-     * Creates new standard decks, each shuffled separately.
+     * Creates new standard decks, each shuffled separately with that game's settings.
      *
      * @param gameCount the number of decks
      * @param configuration how to shuffle each deck
@@ -123,7 +125,7 @@ public final class SimulationRunner {
         }
         List<Deck> decks = new ArrayList<>(gameCount);
         for (int gameIndex = 0; gameIndex < gameCount; gameIndex++) {
-            decks.add(configuration.prepareDeck());
+            decks.add(configuration.forGame(gameIndex).prepareDeck());
         }
         return decks;
     }

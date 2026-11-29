@@ -26,8 +26,12 @@ public final class Main {
     public static void main(String[] args) {
         int exitCode = 0;
         try (Scanner input = new Scanner(System.in)) {
+            if (Command.hasFlag(args, Command.NO_COLOR)) {
+                ConsoleColor.disable();
+            }
             GameConfig config = GameConfig.load(GameConfig.DEFAULT_FILE);
-            GameController.create(input, config, args).run(Command.parse(args), args);
+            String[] words = Command.withoutFlags(args);
+            GameController.create(input, config, words).run(Command.parse(words), args);
         } catch (IllegalArgumentException e) {
             exitCode = printError("Invalid input: ", e, 2);
         } catch (IOException e) {

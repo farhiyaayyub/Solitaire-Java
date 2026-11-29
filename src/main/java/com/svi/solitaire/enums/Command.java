@@ -1,5 +1,6 @@
 package com.svi.solitaire.enums;
 
+import java.util.Arrays;
 import java.util.List;
 
 /**
@@ -29,7 +30,12 @@ public enum Command {
               simulate [count [moves]]
               compare [count [moves]]
               manual
-              help""";
+              help
+            Options for any command:
+              --draw3     Draw 3 instead of Draw 1 (random, simulate, compare, manual)
+              --no-color  Plain text without color codes, for saving output to a file""";
+    public static final String NO_COLOR = "--no-color";
+    public static final String DRAW_THREE = "--draw3";
 
     private static final String COMPACT = "--compact";
     private static final String VERBOSE = "--verbose";
@@ -73,6 +79,40 @@ public enum Command {
             throw new IllegalArgumentException("Output option must be --compact or --verbose");
         }
         return command;
+    }
+
+    /**
+     * Removes the --draw3 and --no-color flags, which may stand anywhere.
+     *
+     * @param args the command-line arguments
+     * @return the other arguments, in order
+     */
+    public static String[] withoutFlags(String[] args) {
+        return Arrays.stream(args)
+                .filter(arg -> !NO_COLOR.equals(arg) && !DRAW_THREE.equals(arg))
+                .toArray(String[]::new);
+    }
+
+    public static boolean hasFlag(String[] args, String flag) {
+        return Arrays.asList(args).contains(flag);
+    }
+
+    /**
+     * Returns the draw mode asked for with --draw3.
+     *
+     * @param args the command-line arguments, flags included
+     * @return Draw 3 with --draw3, otherwise Draw 1
+     * @throws IllegalArgumentException if --draw3 is given to a command that does not deal
+     */
+    public DrawMode drawMode(String[] args) {
+        if (!hasFlag(args, DRAW_THREE)) {
+            return DrawMode.ONE;
+        }
+        if (this != RANDOM && this != SIMULATE && this != COMPARE && this != MANUAL) {
+            throw new IllegalArgumentException(
+                    "--draw3 does not apply to " + names.getFirst() + HELP_HINT);
+        }
+        return DrawMode.THREE;
     }
 
     /**

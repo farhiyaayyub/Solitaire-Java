@@ -108,10 +108,7 @@ public final class MenuFlow {
                 gameCount.getAsInt()));
     }
 
-    /**
-     * Asks Random, perfect (then In-Faro or Out-Faro), or, for a card file, no shuffle. A
-     * perfect shuffle of a standard deck starts from a random deck, so games differ.
-     */
+    /** Asks Random, perfect, or, for a card file, no shuffle. */
     private Optional<ShuffleConfiguration> askShuffle(boolean fromFile) {
         Optional<String> selected;
         if (fromFile) {
@@ -124,11 +121,16 @@ public final class MenuFlow {
             return Optional.empty();
         }
         if (FIRST.equals(selected.get())) {
-            return Optional.of(new ShuffleConfiguration(ShuffleType.RANDOM, false));
+            return Optional.of(ShuffleConfiguration.RANDOM);
         }
         if (THIRD.equals(selected.get())) {
-            return Optional.of(new ShuffleConfiguration(ShuffleType.NONE, false));
+            return Optional.of(new ShuffleConfiguration(ShuffleType.NONE, 1, false));
         }
+        return askFaro(fromFile);
+    }
+
+    /** Asks In-Faro or Out-Faro, how many times, and, for a standard deck, where to start. */
+    private Optional<ShuffleConfiguration> askFaro(boolean fromFile) {
         Optional<String> faro = input.menu("Which perfect shuffle?", FIRST + SECOND,
                 "[1] In-Faro   - the top card moves to 2nd place",
                 "[2] Out-Faro  - the top and bottom cards stay in place");
@@ -139,7 +141,18 @@ public final class MenuFlow {
         if (FIRST.equals(faro.get())) {
             type = ShuffleType.IN;
         }
-        return Optional.of(new ShuffleConfiguration(type, !fromFile));
+        OptionalInt times = input.number("How many perfect shuffles?", type.getCycle());
+        Optional<String> start = Optional.of(FIRST);
+        if (times.isPresent() && !fromFile) {
+            start = input.menu("Start from which deck?", FIRST + SECOND,
+                    "[1] Ordered deck  - see exactly what the perfect shuffle does",
+                    "[2] Random deck   - mix the cards first, so every game is different");
+        }
+        if (times.isEmpty() || start.isEmpty()) {
+            return Optional.empty();
+        }
+        boolean randomStart = SECOND.equals(start.get());
+        return Optional.of(new ShuffleConfiguration(type, times.getAsInt(), randomStart));
     }
 
     /** Asks Draw 1 or Draw 3; the answer is the card count itself. */

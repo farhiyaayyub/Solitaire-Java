@@ -80,7 +80,7 @@ public final class ConsoleRenderer {
      * @param drawMode the chosen draw mode
      */
     public void playing(ShuffleConfiguration configuration, DrawMode drawMode) {
-        out.println("\nShuffle: " + configuration.type().getStrategy().getName());
+        out.println("\nShuffle: " + configuration.getDescription());
         out.println("Playing... (Draw " + drawMode.getCardCount() + ")");
     }
 

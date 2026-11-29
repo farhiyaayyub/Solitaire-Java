@@ -26,9 +26,8 @@ import com.svi.solitaire.solver.SolvableDealProvider;
 import com.svi.solitaire.solver.VisibleSolver;
 
 /**
- * Runs every command: the menu, one watched automatic game, the guaranteed deal, manual play,
- * and (through SimulationRunner) the simulations. It connects the solver, the input, and the
- * screen output.
+ * Runs every command: the menu, one watched game, the guaranteed deal, manual play, and
+ * (through SimulationRunner) the simulations.
  *
  * @author Farhiya Ayyub
  */
@@ -72,26 +71,28 @@ public final class GameController {
      * Runs one command.
      *
      * @param command the command to run
-     * @param args the command-line arguments
+     * @param args the command-line arguments, flags included
      * @throws IOException if the card file of validate cannot be read
      */
     public void run(Command command, String[] args) throws IOException {
+        DrawMode drawMode = command.drawMode(args);
+        String[] words = Command.withoutFlags(args);
         int gameCount = config.defaultGameCount();
         if (command == Command.SIMULATE || command == Command.COMPARE) {
-            gameCount = Command.intArgument(args, Command.OPTION_INDEX, gameCount);
+            gameCount = Command.intArgument(words, Command.OPTION_INDEX, gameCount);
         }
         switch (command) {
             case MENU -> shuffleAndPlay();
             case VALIDATE -> {
-                new CardFileLoader(config.cardFilesFolder()).load(Path.of(args[1]));
-                renderer.heading("VALID: " + args[1] + " - 52 unique cards.");
+                new CardFileLoader(config.cardFilesFolder()).load(Path.of(words[1]));
+                renderer.heading("VALID: " + words[1] + " - 52 unique cards.");
             }
-            case GUARANTEED -> guaranteed(Command.isCompact(args));
-            case RANDOM -> automatic(ShuffleConfiguration.RANDOM, new Deck(), DrawMode.ONE,
-                    Command.isCompact(args));
-            case SIMULATE -> simulationRunner.simulate(gameCount);
-            case COMPARE -> simulationRunner.compare(gameCount);
-            case MANUAL -> manual();
+            case GUARANTEED -> guaranteed(Command.isCompact(words));
+            case RANDOM -> automatic(ShuffleConfiguration.RANDOM, new Deck(), drawMode,
+                    Command.isCompact(words));
+            case SIMULATE -> simulationRunner.simulate(gameCount, drawMode);
+            case COMPARE -> simulationRunner.compare(gameCount, drawMode);
+            case MANUAL -> manual(drawMode);
             case HELP -> renderer.heading(Command.USAGE);
         }
     }
@@ -126,10 +127,10 @@ public final class GameController {
         renderer.resultDetail("Practice deal with a verified solution.");
     }
 
-    /** Lets the player pick every move of a random Draw 1 game until it is won or q is typed. */
-    private void manual() {
+    /** Lets the player pick every move of a random game until it is won or q is typed. */
+    private void manual(DrawMode drawMode) {
         Deck deck = ShuffleConfiguration.RANDOM.prepareDeck();
-        SolitaireGame game = new SolitaireGame(GameState.deal(deck, DrawMode.ONE));
+        SolitaireGame game = new SolitaireGame(GameState.deal(deck, drawMode));
         MoveGenerator generator = new MoveGenerator();
         while (!game.getState().isWon()) {
             renderer.render(game);

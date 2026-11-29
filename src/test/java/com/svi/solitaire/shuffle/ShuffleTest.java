@@ -2,6 +2,7 @@ package com.svi.solitaire.shuffle;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.util.HashSet;
 import java.util.List;
@@ -58,6 +59,42 @@ class ShuffleTest {
         // Assert
         assertEquals(new HashSet<>(ordered), new HashSet<>(shuffled));
         assertNotEquals(ordered, shuffled);
+    }
+
+    @Test
+    void chosenNumberOfFarosIsApplied() {
+        // Arrange
+        ShuffleConfiguration twice = new ShuffleConfiguration(ShuffleType.OUT, 2, false);
+        List<Card> expected = ShuffleType.OUT.getStrategy()
+                .shuffle(ShuffleType.OUT.getStrategy().shuffle(ordered));
+
+        // Act
+        List<Card> shuffled = twice.prepareDeck().getDrawOrder();
+
+        // Assert
+        assertEquals(expected, shuffled);
+        assertEquals("Out Faro x2", twice.getDescription());
+    }
+
+    @Test
+    void simulationGamesOfAnOrderedFaroUseMoreShufflesUpToTheCycle() {
+        // Arrange
+        ShuffleConfiguration once = new ShuffleConfiguration(ShuffleType.OUT, 1, false);
+        ShuffleConfiguration randomStart = new ShuffleConfiguration(ShuffleType.OUT, 1, true);
+
+        // Act and Assert
+        assertEquals(3, once.forGame(2).times());
+        assertEquals(1, once.forGame(OUT_FARO_CYCLE).times());
+        assertEquals(randomStart, randomStart.forGame(5));
+    }
+
+    @Test
+    void invalidShuffleSettingsAreRejected() {
+        // Act and Assert
+        assertThrows(IllegalArgumentException.class,
+                () -> new ShuffleConfiguration(ShuffleType.OUT, OUT_FARO_CYCLE + 1, false));
+        assertThrows(IllegalArgumentException.class,
+                () -> new ShuffleConfiguration(ShuffleType.RANDOM, 1, true));
     }
 
     @Test
