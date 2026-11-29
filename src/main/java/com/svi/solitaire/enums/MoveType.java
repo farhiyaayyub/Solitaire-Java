@@ -1,27 +1,33 @@
 package com.svi.solitaire.enums;
 
 /**
- * The seven kinds of moves in Klondike. The other classes use it to pick the right rule or
- * action for each move.
+ * The seven kinds of moves in Klondike, each with the kind of pile it takes cards from and the
+ * kind of pile it puts them on.
  *
  * @author Farhiya Ayyub
  */
 public enum MoveType {
-    TABLEAU_TO_TABLEAU,
-    TABLEAU_TO_FOUNDATION,
-    WASTE_TO_TABLEAU,
-    WASTE_TO_FOUNDATION,
-    FOUNDATION_TO_TABLEAU,
-    DRAW,
-    RECYCLE;
+    TABLEAU_TO_TABLEAU(PileType.TABLEAU, PileType.TABLEAU),
+    TABLEAU_TO_FOUNDATION(PileType.TABLEAU, PileType.FOUNDATION),
+    WASTE_TO_TABLEAU(PileType.WASTE, PileType.TABLEAU),
+    WASTE_TO_FOUNDATION(PileType.WASTE, PileType.FOUNDATION),
+    FOUNDATION_TO_TABLEAU(PileType.FOUNDATION, PileType.TABLEAU),
+    DRAW(PileType.STOCK, PileType.WASTE),
+    RECYCLE(PileType.WASTE, PileType.STOCK);
 
-    /**
-     * Tells whether this kind of move puts cards on a tableau column.
-     *
-     * @return true for tableau-to-tableau, waste-to-tableau, and foundation-to-tableau
-     */
-    public boolean endsOnTableau() {
-        return this == TABLEAU_TO_TABLEAU || this == WASTE_TO_TABLEAU
-                || this == FOUNDATION_TO_TABLEAU;
+    private final PileType from;
+    private final PileType to;
+
+    MoveType(PileType from, PileType to) {
+        this.from = from;
+        this.to = to;
+    }
+
+    public PileType getFrom() {
+        return from;
+    }
+
+    public PileType getTo() {
+        return to;
     }
 }

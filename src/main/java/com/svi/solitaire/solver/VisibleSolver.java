@@ -133,7 +133,7 @@ public final class VisibleSolver implements SolitaireSolverIfc {
      * for moving a whole column onto an empty one, and a small bonus per moved card.
      */
     private double tableauMoveScore(ObservableBoard board, Move move) {
-        List<VisibleCard> sourceCards = board.tableau().get(move.source());
+        List<VisibleCard> sourceCards = board.tableau().get(move.from().index());
         int firstMoved = sourceCards.size() - move.count();
         double revealScore = 0;
         if (firstMoved > 0 && sourceCards.get(firstMoved - 1).isHidden()) {
@@ -144,7 +144,7 @@ public final class VisibleSolver implements SolitaireSolverIfc {
         }
         double cardBonus = move.count() * MoveScore.PER_CARD_BONUS.getPoints();
         if (firstMoved == 0) {
-            if (board.tableau().get(move.destination()).isEmpty()) {
+            if (board.tableau().get(move.to().index()).isEmpty()) {
                 return MoveScore.WHOLE_COLUMN_TO_EMPTY.getPoints();
             }
             return MoveScore.EMPTY_SOURCE.getPoints() + cardBonus;

@@ -8,6 +8,7 @@ import java.util.Objects;
 import com.svi.solitaire.enums.DrawMode;
 import com.svi.solitaire.enums.GameStatus;
 import com.svi.solitaire.enums.MoveType;
+import com.svi.solitaire.enums.PileType;
 import com.svi.solitaire.game.GameState;
 import com.svi.solitaire.game.SimulationRunner.Tally;
 import com.svi.solitaire.game.SolitaireGame;
@@ -146,9 +147,9 @@ public final class ConsoleRenderer {
             cards += " and the " + cardCount(move.count() - 1) + " on it";
         }
         String landing = "";
-        if (move.type().endsOnTableau() && to.isEmpty()) {
+        if (move.to().type() == PileType.TABLEAU && to.isEmpty()) {
             landing = " (empty)";
-        } else if (move.type().endsOnTableau()) {
+        } else if (move.to().type() == PileType.TABLEAU) {
             landing = ", onto " + to.getTop();
         }
         return "Move " + cards + " from " + from.getName() + " to " + to.getName() + landing + ".";

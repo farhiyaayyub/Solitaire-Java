@@ -128,12 +128,7 @@ public final class GameState {
      * @return the stock, the waste, a column, or a foundation
      */
     public CardPile sourcePile(Move move) {
-        return switch (move.type()) {
-            case DRAW -> stock;
-            case RECYCLE, WASTE_TO_TABLEAU, WASTE_TO_FOUNDATION -> waste;
-            case TABLEAU_TO_TABLEAU, TABLEAU_TO_FOUNDATION -> tableau.get(move.source());
-            case FOUNDATION_TO_TABLEAU -> getFoundation(Suit.fromIndex(move.source()));
-        };
+        return pile(move.from());
     }
 
     /**
@@ -143,13 +138,15 @@ public final class GameState {
      * @return the waste, the stock, a column, or a foundation
      */
     public CardPile destinationPile(Move move) {
-        return switch (move.type()) {
-            case DRAW -> waste;
-            case RECYCLE -> stock;
-            case TABLEAU_TO_TABLEAU, WASTE_TO_TABLEAU, FOUNDATION_TO_TABLEAU ->
-                    tableau.get(move.destination());
-            case TABLEAU_TO_FOUNDATION, WASTE_TO_FOUNDATION ->
-                    getFoundation(Suit.fromIndex(move.destination()));
+        return pile(move.to());
+    }
+
+    private CardPile pile(Move.PileRef ref) {
+        return switch (ref.type()) {
+            case STOCK -> stock;
+            case WASTE -> waste;
+            case TABLEAU -> tableau.get(ref.index());
+            case FOUNDATION -> getFoundation(Suit.fromIndex(ref.index()));
         };
     }
 

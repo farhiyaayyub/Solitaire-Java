@@ -120,8 +120,8 @@ public final class SolitaireGame {
                 }
             }
             case RECYCLE -> board.getStock().recycle(board.getWaste());
-            case TABLEAU_TO_TABLEAU -> board.getTableau().get(move.source())
-                    .moveSequenceTo(board.getTableau().get(move.destination()), move.count());
+            case TABLEAU_TO_TABLEAU -> board.getTableau().get(move.from().index())
+                    .moveSequenceTo(board.getTableau().get(move.to().index()), move.count());
             case TABLEAU_TO_FOUNDATION, WASTE_TO_TABLEAU, WASTE_TO_FOUNDATION,
                     FOUNDATION_TO_TABLEAU ->
                     board.sourcePile(move).moveTopTo(board.destinationPile(move));

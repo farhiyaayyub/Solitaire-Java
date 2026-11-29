@@ -1,5 +1,6 @@
 package com.svi.solitaire.move;
 
+import com.svi.solitaire.enums.PileType;
 import com.svi.solitaire.enums.Suit;
 import com.svi.solitaire.game.GameState;
 import com.svi.solitaire.pile.CardPile;
@@ -45,12 +46,11 @@ public final class MoveValidator {
      * accepts the lowest card of the run.
      */
     private boolean isLegalTableauTransfer(GameState board, Move move) {
-        if (!isColumn(move.source()) || !isColumn(move.destination())
-                || move.source() == move.destination()) {
+        if (!isValid(move.from()) || !isValid(move.to()) || move.from().equals(move.to())) {
             return false;
         }
-        TableauPile sourceColumn = board.getTableau().get(move.source());
-        TableauPile destinationColumn = board.getTableau().get(move.destination());
+        TableauPile sourceColumn = board.getTableau().get(move.from().index());
+        TableauPile destinationColumn = board.getTableau().get(move.to().index());
         return sourceColumn.isValidSequence(move.count())
                 && destinationColumn.accepts(sourceColumn.getSequenceStart(move.count()));
     }
@@ -60,33 +60,21 @@ public final class MoveValidator {
      * that accepts the source's top card.
      */
     private boolean isLegalSingleCardMove(GameState board, Move move) {
-        if (move.count() != 1 || !hasValidIndexes(move)) {
+        if (move.count() != 1 || !isValid(move.from()) || !isValid(move.to())) {
             return false;
         }
         CardPile source = board.sourcePile(move);
         return !source.isEmpty() && board.destinationPile(move).accepts(source.getTop());
     }
 
-    /** Checks that the column and foundation indexes the move uses are in range. */
-    private boolean hasValidIndexes(Move move) {
-        return switch (move.type()) {
-            case TABLEAU_TO_FOUNDATION -> isColumn(move.source())
-                    && isFoundation(move.destination());
-            case FOUNDATION_TO_TABLEAU -> isFoundation(move.source())
-                    && isColumn(move.destination());
-            case WASTE_TO_TABLEAU -> isColumn(move.destination());
-            case WASTE_TO_FOUNDATION -> isFoundation(move.destination());
-            default -> false;
-        };
-    }
-
-    /** Returns true if the index is one of the seven columns, 0 to 6. */
-    private boolean isColumn(int index) {
-        return index >= 0 && index < GameState.TABLEAU_COLUMNS;
-    }
-
-    /** Returns true if the index is one of the four foundations, 0 to 3. */
-    private boolean isFoundation(int index) {
-        return index >= 0 && index < Suit.FOUNDATION_COUNT;
+    /** Checks that a column index is 0 to 6 and a foundation index is 0 to 3. */
+    private boolean isValid(Move.PileRef pile) {
+        int count = 1;
+        if (pile.type() == PileType.TABLEAU) {
+            count = GameState.TABLEAU_COLUMNS;
+        } else if (pile.type() == PileType.FOUNDATION) {
+            count = Suit.FOUNDATION_COUNT;
+        }
+        return pile.index() >= 0 && pile.index() < count;
     }
 }
