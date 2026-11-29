@@ -28,25 +28,10 @@ public final class CardFileLoader {
 
     private final Path cardFilesFolder;
 
-    /**
-     * Creates a loader.
-     *
-     * @param cardFilesFolder the folder searched when only a file name such as input.txt is given
-     * @throws NullPointerException if the folder is null
-     */
     public CardFileLoader(Path cardFilesFolder) {
         this.cardFilesFolder = Objects.requireNonNull(cardFilesFolder);
     }
 
-    /**
-     * Reads the file line by line. Card codes may be separated by spaces, commas, or new lines,
-     * and blank lines are skipped.
-     *
-     * @param filePath the file to read, or a bare file name in the card-files folder
-     * @return the deck in file order, so the first code is drawn first
-     * @throws IOException if the file is missing, is a folder, or cannot be read
-     * @throws IllegalArgumentException on a bad code, a duplicate card, or not exactly 52 cards
-     */
     public Deck load(Path filePath) throws IOException {
         List<String> lines = Files.readAllLines(resolveFile(filePath), StandardCharsets.UTF_8);
         List<Card> cards = new ArrayList<>();
@@ -73,7 +58,6 @@ public final class CardFileLoader {
         return new Deck(cards);
     }
 
-    /** Finds the file; a bare name that is not in the current folder is looked up in the folder. */
     private Path resolveFile(Path requestedPath) throws IOException {
         Path resolvedPath = requestedPath;
         if (!Files.exists(requestedPath) && !requestedPath.isAbsolute()
@@ -90,7 +74,6 @@ public final class CardFileLoader {
         return resolvedPath;
     }
 
-    /** Turns one code such as H-A (any case) into a card; the error names the line. */
     private Card parseCard(String token, int lineNumber) {
         String[] parts = token.toUpperCase(Locale.ROOT).split("-", -1);
         if (parts.length != 2 || parts[0].isEmpty() || parts[1].isEmpty()) {
@@ -100,7 +83,6 @@ public final class CardFileLoader {
         return new Card(parseSuit(parts[0], lineNumber), parseRank(parts[1], lineNumber));
     }
 
-    /** Returns the suit whose code matches (H, D, C, or S). */
     private Suit parseSuit(String suitCode, int lineNumber) {
         for (Suit suit : Suit.values()) {
             if (suit.getCode().equals(suitCode)) {
@@ -111,7 +93,6 @@ public final class CardFileLoader {
                 + lineNumber + ". Allowed: H, D, C, S.");
     }
 
-    /** Returns the rank whose symbol matches (A, 2 to 10, J, Q, or K). */
     private Rank parseRank(String rankSymbol, int lineNumber) {
         for (Rank rank : Rank.values()) {
             if (rank.getSymbol().equals(rankSymbol)) {

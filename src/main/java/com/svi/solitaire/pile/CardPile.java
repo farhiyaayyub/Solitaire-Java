@@ -29,25 +29,12 @@ public abstract class CardPile {
         return cards.getLast();
     }
 
-    /**
-     * Tells whether this pile's rule allows the card to be placed on top.
-     *
-     * @param card the card to check
-     * @return true if the card may be placed here
-     */
     public abstract boolean accepts(Card card);
 
-    /** @return the copy */
     public abstract CardPile copy();
 
     public abstract String getName();
 
-    /**
-     * Moves the top card of this pile onto the destination if the destination accepts it.
-     *
-     * @param destination the pile that receives the card
-     * @throws IllegalArgumentException if this pile is empty or the destination refuses the card
-     */
     public void moveTopTo(CardPile destination) {
         if (isEmpty() || !destination.accepts(getTop())) {
             throw new IllegalArgumentException("Pile does not accept this card");

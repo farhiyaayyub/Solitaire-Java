@@ -24,37 +24,19 @@ import com.svi.solitaire.move.MoveGenerator;
 public final class SolvableDealProvider {
     private static final int MAX_VERIFICATION_MOVES = 200;
 
-    /**
-     * A winnable deal.
-     *
-     * @param state the starting board
-     * @param solution the moves that win it
-     */
+    /** A winnable deal. */
     public record VerifiedDeal(GameState state, List<Move> solution) {
-        /** Stores copies of the board and the moves, so later changes cannot alter the deal. */
         public VerifiedDeal {
             state = state.copy();
             solution = List.copyOf(solution);
         }
 
-        /**
-         * Returns a copy of the stored board, so callers cannot change it.
-         *
-         * @return the starting board
-         */
         @Override
         public GameState state() {
             return state.copy();
         }
     }
 
-    /**
-     * Deals a board from a specially ordered deck, then wins it by moving a card to a foundation
-     * whenever possible and drawing from the stock otherwise.
-     *
-     * @return the board with its winning moves
-     * @throws IllegalStateException if no move is possible or it takes more than 200 moves
-     */
     public VerifiedDeal create() {
         GameState initialBoard = GameState.deal(new Deck(ascendingDrawOrder()), DrawMode.ONE);
         GameState workingBoard = initialBoard.copy();
@@ -82,10 +64,6 @@ public final class SolvableDealProvider {
         return new VerifiedDeal(initialBoard, solution);
     }
 
-    /**
-     * Builds the card order: the cards sorted from Ace up to King, with each column's cards
-     * reversed so the lowest card ends up face up on top, and the rest going to the stock.
-     */
     private static List<Card> ascendingDrawOrder() {
         List<Card> cardsByAscendingRank = new ArrayList<>();
         for (Rank rank : Rank.values()) {

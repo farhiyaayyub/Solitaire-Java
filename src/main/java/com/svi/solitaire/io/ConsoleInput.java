@@ -74,13 +74,6 @@ public final class ConsoleInput {
         return number("How many games should be played?", maxGameCount);
     }
 
-    /**
-     * Asks for a whole number from 1 to the maximum.
-     *
-     * @param question the question to show
-     * @param maximum the highest accepted number
-     * @return the number, or empty if the player types q
-     */
     public OptionalInt number(String question, int maximum) {
         return readNumber("\n" + question + " (1 to " + maximum + "), or q to exit:\n> ",
                 maximum);

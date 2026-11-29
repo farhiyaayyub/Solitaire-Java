@@ -12,8 +12,8 @@ import com.svi.solitaire.pile.CardPile;
 import com.svi.solitaire.pile.TableauPile;
 
 /**
- * Prints the board: the stock and the waste, the foundations, the seven columns, a legend, and
- * the move count and status.
+ * Prints the board: the stock and the waste, the foundations, the seven columns, a legend, and the
+ * move count and status.
  *
  * @author Farhiya Ayyub
  */
@@ -25,20 +25,10 @@ public final class BoardRenderer {
 
     private final PrintStream out;
 
-    /**
-     * Creates a board renderer.
-     *
-     * @param out where the board is printed
-     */
     public BoardRenderer(PrintStream out) {
         this.out = Objects.requireNonNull(out);
     }
 
-    /**
-     * Prints the whole board. In Draw 3 the last three waste cards are shown, top card last.
-     *
-     * @param game the game to show
-     */
     public void render(SolitaireGame game) {
         GameState board = game.getState();
         section(out, "STOCK & WASTE");
@@ -63,17 +53,10 @@ public final class BoardRenderer {
         out.println("\n  Moves: " + game.getMoves() + " | " + game.getStatus().getDescription());
     }
 
-    /**
-     * Prints a section title after a blank line, indented and in cyan.
-     *
-     * @param out where the title is printed
-     * @param title the title
-     */
     static void section(PrintStream out, String title) {
         out.println("\n  " + ConsoleColor.CYAN.paint(title));
     }
 
-    /** Prints the seven columns side by side, one row per card, bottom card first. */
     private void renderTableau(GameState board) {
         section(out, "TABLEAU");
         StringBuilder header = new StringBuilder("  ");
@@ -98,7 +81,6 @@ public final class BoardRenderer {
         }
     }
 
-    /** Shows the top waste card, or the last three waste cards in Draw 3 (top card last). */
     private static String wasteText(GameState board) {
         List<Card> waste = board.getWaste().getCards();
         if (waste.isEmpty()) {
@@ -112,7 +94,6 @@ public final class BoardRenderer {
         return text.toString();
     }
 
-    /** Returns the top card's text, or an empty slot, padded to the foundation width. */
     private static String topOrEmpty(CardPile pile) {
         if (pile.isEmpty()) {
             return pad(EMPTY_SLOT, FOUNDATION_WIDTH);
@@ -120,7 +101,6 @@ public final class BoardRenderer {
         return showCard(pile.getTop(), FOUNDATION_WIDTH);
     }
 
-    /** Returns the card's text padded to the width, in red if it is a face-up red card. */
     private static String showCard(Card card, int width) {
         String text = card.toString();
         String padding = " ".repeat(Math.max(0, width - text.length()));
@@ -130,7 +110,6 @@ public final class BoardRenderer {
         return text + padding;
     }
 
-    /** Adds spaces after the text until it reaches the width, so the columns line up. */
     private static String pad(String text, int width) {
         return text + " ".repeat(Math.max(0, width - text.length()));
     }

@@ -19,10 +19,6 @@ public final class Deck {
 
     private final Deque<Card> cards = new ArrayDeque<>();
 
-    /**
-     * Creates all 52 cards, one for each suit and rank. Each new card is added to the front, so
-     * the last card created (the King of Spades) is drawn first.
-     */
     public Deck() {
         for (Suit suit : Suit.values()) {
             for (Rank rank : Rank.values()) {
@@ -31,12 +27,6 @@ public final class Deck {
         }
     }
 
-    /**
-     * Creates a deck from a list of cards, where the first card in the list is drawn first.
-     *
-     * @param drawOrder the 52 cards, next card to draw first
-     * @throws IllegalArgumentException on a duplicate card or if there are not exactly 52
-     */
     public Deck(List<Card> drawOrder) {
         Set<Card> uniqueCards = new HashSet<>();
         for (Card card : drawOrder) {
@@ -51,21 +41,10 @@ public final class Deck {
         }
     }
 
-    /**
-     * Returns the cards in draw order without removing them from the deck.
-     *
-     * @return an unmodifiable list, next card first
-     */
     public List<Card> getDrawOrder() {
         return List.copyOf(cards);
     }
 
-    /**
-     * Removes the next card from the deck.
-     *
-     * @return the card that was on top
-     * @throws IllegalStateException if the deck is empty
-     */
     public Card draw() {
         if (cards.isEmpty()) {
             throw new IllegalStateException("Empty deck");
@@ -73,11 +52,6 @@ public final class Deck {
         return cards.removeFirst();
     }
 
-    /**
-     * Tells whether every card has been drawn.
-     *
-     * @return true if the deck has no cards left
-     */
     public boolean isEmpty() {
         return cards.isEmpty();
     }

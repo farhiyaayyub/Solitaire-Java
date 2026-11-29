@@ -8,19 +8,13 @@ import com.svi.solitaire.game.GameState;
 
 /**
  * Finds every legal move on a board by building every possible move and keeping only the legal
- * ones. The order is fixed, so the same board always gives the same list.
+ * ones.
  *
  * @author Farhiya Ayyub
  */
 public final class MoveGenerator {
     private final MoveValidator validator = new MoveValidator();
 
-    /**
-     * Builds every candidate move (every run length between columns) and keeps the legal ones.
-     *
-     * @param state the board to search
-     * @return all the legal moves on the board
-     */
     public List<Move> generate(GameState state) {
         // The order is fixed so the solver breaks ties the same way and replays a deal identically.
         List<Move> candidates = new ArrayList<>();
@@ -32,7 +26,6 @@ public final class MoveGenerator {
         return candidates.stream().filter(move -> validator.isLegal(state, move)).toList();
     }
 
-    /** Adds every run between two columns and every column-to-foundation move. */
     private static void addColumnMoves(GameState state, List<Move> candidates) {
         for (int from = 0; from < GameState.TABLEAU_COLUMNS; from++) {
             int columnSize = state.getTableau().get(from).size();
@@ -49,7 +42,6 @@ public final class MoveGenerator {
         }
     }
 
-    /** Adds every move from the waste and every move from a foundation back to a column. */
     private static void addWasteAndFoundationMoves(List<Move> candidates) {
         for (int to = 0; to < GameState.TABLEAU_COLUMNS; to++) {
             candidates.add(Move.wasteToTableau(to));

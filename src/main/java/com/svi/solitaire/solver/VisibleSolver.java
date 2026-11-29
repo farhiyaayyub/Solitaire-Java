@@ -17,8 +17,7 @@ import com.svi.solitaire.move.MoveGenerator;
 import com.svi.solitaire.solver.ObservableBoard.VisibleCard;
 
 /**
- * The automatic player. It scores every legal move using only the face-up cards (see
- * MoveScore) and plays the best one that does not lead back to where it has already been.
+ * The automatic player.
  *
  * @author Farhiya Ayyub
  */
@@ -28,12 +27,6 @@ public final class VisibleSolver implements SolitaireSolverIfc {
     private final int maxMoves;
     private final MoveGenerator generator = new MoveGenerator();
 
-    /**
-     * Creates a solver that stops a game after a fixed number of moves.
-     *
-     * @param maxMoves the most moves one game may use
-     * @throws IllegalArgumentException if maxMoves is below 1
-     */
     public VisibleSolver(int maxMoves) {
         if (maxMoves < 1) {
             throw new IllegalArgumentException("solver.maxMoves must be at least 1");
@@ -41,16 +34,6 @@ public final class VisibleSolver implements SolitaireSolverIfc {
         this.maxMoves = maxMoves;
     }
 
-    /**
-     * Plays a game on its own copy of the board. It remembers every visible position and every
-     * column layout reached (the set of columns, with their order ignored), and skips a move
-     * that leads back to a remembered position or a column move that only restores an earlier
-     * layout. Only the move limit ends a long game, so the result never depends on the speed of
-     * the computer.
-     *
-     * @param initialBoard the starting board; it is not changed
-     * @return WON, STUCK when no move leads somewhere new, or LIMIT_REACHED, with the moves
-     */
     @Override
     public Result solve(GameState initialBoard) {
         SolitaireGame game = new SolitaireGame(initialBoard);
@@ -79,7 +62,6 @@ public final class VisibleSolver implements SolitaireSolverIfc {
         return new Result(GameStatus.LIMIT_REACHED, playedMoves, "Stopped - move limit reached");
     }
 
-    /** Remembers a reached position and its column layout. */
     private static void remember(ObservableBoard board, Set<ObservableBoard> reached,
             Set<Set<List<VisibleCard>>> layouts) {
         reached.add(board);
@@ -88,10 +70,6 @@ public final class VisibleSolver implements SolitaireSolverIfc {
         layouts.add(Set.copyOf(board.tableau()));
     }
 
-    /**
-     * Looks one move ahead on a copy of the board, skips the moves that lead back, and returns
-     * the highest-scoring remaining move, or null if none is left.
-     */
     private Move choose(GameState currentBoard, Set<ObservableBoard> reached,
             Set<Set<List<VisibleCard>>> layouts) {
         ObservableBoard board = ObservableBoard.from(currentBoard);
@@ -116,7 +94,6 @@ public final class VisibleSolver implements SolitaireSolverIfc {
         return bestMove;
     }
 
-    /** Gives a move its score from MoveScore; a higher score is preferred. */
     private double score(ObservableBoard board, Move move) {
         return switch (move.type()) {
             case DRAW -> MoveScore.DRAW.getPoints();
@@ -128,10 +105,6 @@ public final class VisibleSolver implements SolitaireSolverIfc {
         };
     }
 
-    /**
-     * Scores a move that starts in a column: a bonus for uncovering a face-down card, a penalty
-     * for moving a whole column onto an empty one, and a small bonus per moved card.
-     */
     private double tableauMoveScore(ObservableBoard board, Move move) {
         List<VisibleCard> sourceCards = board.tableau().get(move.from().index());
         int firstMoved = sourceCards.size() - move.count();
@@ -152,10 +125,6 @@ public final class VisibleSolver implements SolitaireSolverIfc {
         return revealScore + MoveScore.TABLEAU_TRANSFER.getPoints() + cardBonus;
     }
 
-    /**
-     * Returns the safe score if no tableau card can still need this card: it is an Ace or a 2,
-     * or the opposite-color foundations are one rank lower and the same-color one two lower.
-     */
     private double foundationScore(ObservableBoard board, VisibleCard card) {
         // A card is safe on its foundation once no lower card of the other color can need it.
         if (card.rank() <= Rank.TWO.getValue()) {

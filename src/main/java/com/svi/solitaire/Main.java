@@ -9,8 +9,7 @@ import com.svi.solitaire.game.GameController;
 import com.svi.solitaire.io.ConsoleColor;
 
 /**
- * The starting point of the program. It reads the settings and the command, runs it, and exits
- * with 0 for success, 1 for a file or game error, or 2 for invalid input.
+ * The starting point of the program.
  *
  * @author Farhiya Ayyub
  */
@@ -18,11 +17,6 @@ public final class Main {
     private Main() {
     }
 
-    /**
-     * Runs the command typed by the player; with no arguments it opens the menu.
-     *
-     * @param args the command-line arguments
-     */
     public static void main(String[] args) {
         int exitCode = 0;
         try (Scanner input = new Scanner(System.in)) {
@@ -42,7 +36,6 @@ public final class Main {
         System.exit(exitCode);
     }
 
-    /** Prints the error in red and returns the exit code. */
     private static int printError(String prefix, Exception e, int exitCode) {
         System.err.println(ConsoleColor.RED.paint(prefix + e.getMessage()));
         return exitCode;

@@ -11,12 +11,6 @@ import com.svi.solitaire.model.Card;
  * @author Farhiya Ayyub
  */
 public interface ShuffleStrategyIfc {
-    /**
-     * Shuffles the cards without changing the given list.
-     *
-     * @param cards the cards in their current order, next card to draw first
-     * @return a new list in shuffled order
-     */
     List<Card> shuffle(List<Card> cards);
 
     String getName();

@@ -4,8 +4,7 @@ import java.util.Arrays;
 import java.util.List;
 
 /**
- * The command-line commands, with the most arguments each accepts (the command included). It
- * also reads and checks the arguments.
+ * The command-line commands, with the most arguments each accepts (the command included).
  *
  * @author Farhiya Ayyub
  */
@@ -49,13 +48,6 @@ public enum Command {
         this.names = List.of(names);
     }
 
-    /**
-     * Finds the command and checks its argument count and output option.
-     *
-     * @param args the command-line arguments; none means the menu
-     * @return the command
-     * @throws IllegalArgumentException for an unknown command or wrong arguments
-     */
     public static Command parse(String[] args) {
         if (args.length == 0) {
             return MENU;
@@ -81,12 +73,6 @@ public enum Command {
         return command;
     }
 
-    /**
-     * Removes the --draw3 and --no-color flags, which may stand anywhere.
-     *
-     * @param args the command-line arguments
-     * @return the other arguments, in order
-     */
     public static String[] withoutFlags(String[] args) {
         return Arrays.stream(args)
                 .filter(arg -> !NO_COLOR.equals(arg) && !DRAW_THREE.equals(arg))
@@ -97,13 +83,6 @@ public enum Command {
         return Arrays.asList(args).contains(flag);
     }
 
-    /**
-     * Returns the draw mode asked for with --draw3.
-     *
-     * @param args the command-line arguments, flags included
-     * @return Draw 3 with --draw3, otherwise Draw 1
-     * @throws IllegalArgumentException if --draw3 is given to a command that does not deal
-     */
     public DrawMode drawMode(String[] args) {
         if (!hasFlag(args, DRAW_THREE)) {
             return DrawMode.ONE;
@@ -115,25 +94,10 @@ public enum Command {
         return DrawMode.THREE;
     }
 
-    /**
-     * Tells whether only the final board should be printed.
-     *
-     * @param args the command-line arguments
-     * @return true when the output option is --compact
-     */
     public static boolean isCompact(String[] args) {
         return args.length > OPTION_INDEX && COMPACT.equals(args[OPTION_INDEX]);
     }
 
-    /**
-     * Reads a whole-number argument.
-     *
-     * @param args the command-line arguments
-     * @param index the argument's position
-     * @param defaultValue the value used when the argument was not typed
-     * @return the number
-     * @throws IllegalArgumentException if the argument is not a whole number
-     */
     public static int intArgument(String[] args, int index, int defaultValue) {
         if (args.length <= index) {
             return defaultValue;

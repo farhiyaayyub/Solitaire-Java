@@ -26,8 +26,8 @@ import com.svi.solitaire.solver.SolvableDealProvider;
 import com.svi.solitaire.solver.VisibleSolver;
 
 /**
- * Runs every command: the menu, one watched game, the guaranteed deal, manual play, and
- * (through SimulationRunner) the simulations.
+ * Runs every command: the menu, one watched game, the guaranteed deal, manual play, and (through
+ * SimulationRunner) the simulations.
  *
  * @author Farhiya Ayyub
  */
@@ -49,16 +49,6 @@ public final class GameController {
         this.menuFlow = new MenuFlow(consoleInput);
     }
 
-    /**
-     * Builds the controller with its parts: a VisibleSolver, a ConsoleInput, and a
-     * ConsoleRenderer that write to the console.
-     *
-     * @param input the source of the player's answers
-     * @param config the program settings
-     * @param args the command-line arguments, which may give the move limit
-     * @return the controller
-     * @throws IllegalArgumentException if the move limit is not a whole number of at least 1
-     */
     public static GameController create(Scanner input, GameConfig config, String[] args) {
         int maxMoves = Command.intArgument(args, Command.MOVES_INDEX, config.maxMoves());
         ConsoleInput consoleInput = new ConsoleInput(input, System.out,
@@ -67,13 +57,6 @@ public final class GameController {
                 new ConsoleRenderer(System.out), config);
     }
 
-    /**
-     * Runs one command.
-     *
-     * @param command the command to run
-     * @param args the command-line arguments, flags included
-     * @throws IOException if the card file of validate cannot be read
-     */
     public void run(Command command, String[] args) throws IOException {
         DrawMode drawMode = command.drawMode(args);
         String[] words = Command.withoutFlags(args);
@@ -97,7 +80,6 @@ public final class GameController {
         }
     }
 
-    /** Runs menu rounds for as long as the player wants to play again; q stops right away. */
     private void shuffleAndPlay() {
         renderer.heading("WELCOME TO KLONDIKE SOLITAIRE");
         do {
@@ -108,13 +90,11 @@ public final class GameController {
         renderer.heading("Thank you for playing!");
     }
 
-    /** Shuffles a copy of the deck, then lets the solver play it. */
     private void automatic(ShuffleConfiguration configuration, Deck initialDeck, DrawMode drawMode,
             boolean compact) {
         playShuffled(configuration, configuration.prepareDeck(initialDeck), drawMode, compact);
     }
 
-    /** Replays the winning moves of a deal that is known to be winnable. */
     private void guaranteed(boolean compact) {
         SolvableDealProvider.VerifiedDeal deal = new SolvableDealProvider().create();
         SolitaireGame game = new SolitaireGame(deal.state());
@@ -127,7 +107,6 @@ public final class GameController {
         renderer.resultDetail("Practice deal with a verified solution.");
     }
 
-    /** Lets the player pick every move of a random game until it is won or q is typed. */
     private void manual(DrawMode drawMode) {
         Deck deck = ShuffleConfiguration.RANDOM.prepareDeck();
         SolitaireGame game = new SolitaireGame(GameState.deal(deck, drawMode));
@@ -146,7 +125,6 @@ public final class GameController {
         renderer.render(game);
     }
 
-    /** Runs one round of the menu. Returns false as soon as the player types q. */
     private boolean playFromMenu() {
         Optional<MenuFlow.Settings> chosen = menuFlow.ask();
         if (chosen.isEmpty()) {
@@ -167,7 +145,6 @@ public final class GameController {
         return true;
     }
 
-    /** Deals a copy of the shuffled deck, lets the solver play it, and prints the result. */
     private void playShuffled(ShuffleConfiguration configuration, Deck shuffledDeck,
             DrawMode drawMode, boolean compact) {
         renderer.playing(configuration, drawMode);
@@ -185,7 +162,6 @@ public final class GameController {
         renderer.resultDetail(result.detail());
     }
 
-    /** Replays the moves on the real game, so each is checked again; prints them unless compact. */
     private void replay(SolitaireGame game, List<Move> moves, boolean compact) {
         for (Move move : moves) {
             if (!compact) {

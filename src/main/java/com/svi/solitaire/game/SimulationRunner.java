@@ -12,8 +12,8 @@ import com.svi.solitaire.shuffle.ShuffleType;
 import com.svi.solitaire.solver.SolitaireSolverIfc;
 
 /**
- * Plays many automatic games quickly and reports the win rate: the simulate and compare
- * commands, and the "Test win rate" choice of the menu.
+ * Plays many automatic games quickly and reports the win rate: the simulate and compare commands,
+ * and the "Test win rate" choice of the menu.
  *
  * @author Farhiya Ayyub
  */
@@ -21,37 +21,16 @@ public final class SimulationRunner {
     private final SolitaireSolverIfc solver;
     private final ConsoleRenderer renderer;
 
-    /**
-     * Creates the runner.
-     *
-     * @param solver the automatic player
-     * @param renderer the printer for the results
-     */
     public SimulationRunner(SolitaireSolverIfc solver, ConsoleRenderer renderer) {
         this.solver = Objects.requireNonNull(solver);
         this.renderer = Objects.requireNonNull(renderer);
     }
 
-    /**
-     * Plays games on new random deals and prints one line per game and a summary.
-     *
-     * @param gameCount the number of games
-     * @param drawMode Draw 1 or Draw 3
-     * @throws IllegalArgumentException if gameCount is below 1
-     */
     public void simulate(int gameCount, DrawMode drawMode) {
         ShuffleConfiguration random = ShuffleConfiguration.RANDOM;
         run(random, shuffledDecks(gameCount, random), drawMode, true);
     }
 
-    /**
-     * Plays the same random decks as they are, after an In-Faro shuffle, and after an Out-Faro
-     * shuffle, and prints a report for each.
-     *
-     * @param gameCount the number of decks
-     * @param drawMode Draw 1 or Draw 3
-     * @throws IllegalArgumentException if gameCount is below 1
-     */
     public void compare(int gameCount, DrawMode drawMode) {
         List<Deck> randomDecks = shuffledDecks(gameCount, ShuffleConfiguration.RANDOM);
         run(ShuffleConfiguration.RANDOM, randomDecks, drawMode, true);
@@ -62,14 +41,6 @@ public final class SimulationRunner {
         }
     }
 
-    /**
-     * Plays one automatic game per deck, counts the results, and prints the summary.
-     *
-     * @param configuration the shuffle the decks were made with, shown in the report
-     * @param decks the shuffled decks; they are not changed
-     * @param drawMode Draw 1 or Draw 3
-     * @param showEachGame true to print one line per game
-     */
     public void run(ShuffleConfiguration configuration, List<Deck> decks, DrawMode drawMode,
             boolean showEachGame) {
         renderer.heading("SOLITAIRE SIMULATION REPORT");
@@ -99,26 +70,10 @@ public final class SimulationRunner {
         renderer.simulationSummary(tally, System.nanoTime() - started);
     }
 
-    /**
-     * The counts of one simulation.
-     *
-     * @param games the games played
-     * @param won the games won
-     * @param limited the games stopped at the move limit
-     * @param stuck the games where no new move was left
-     * @param totalMoves the moves of all games together
-     */
+    /** The counts of one simulation. */
     public record Tally(int games, int won, int limited, int stuck, long totalMoves) {
     }
 
-    /**
-     * Creates new standard decks, each shuffled separately with that game's settings.
-     *
-     * @param gameCount the number of decks
-     * @param configuration how to shuffle each deck
-     * @return the shuffled decks
-     * @throws IllegalArgumentException if gameCount is below 1
-     */
     public static List<Deck> shuffledDecks(int gameCount, ShuffleConfiguration configuration) {
         if (gameCount < 1) {
             throw new IllegalArgumentException("Game count must be at least 1");

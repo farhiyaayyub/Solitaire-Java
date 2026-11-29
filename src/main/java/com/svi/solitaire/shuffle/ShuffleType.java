@@ -1,8 +1,7 @@
 package com.svi.solitaire.shuffle;
 
 /**
- * The shuffle choices the player can pick: Random, In-Faro, Out-Faro, or None. A Faro shuffle has
- * a cycle: after that many shuffles a 52-card deck is back in its first order.
+ * The shuffle choices the player can pick: Random, In-Faro, Out-Faro, or None.
  *
  * @author Farhiya Ayyub
  */
@@ -13,6 +12,7 @@ public enum ShuffleType {
     NONE(new NoShuffle(), 1);
 
     private final ShuffleStrategyIfc strategy;
+    // After this many shuffles a 52-card deck is back in its first order.
     private final int cycle;
 
     ShuffleType(ShuffleStrategyIfc strategy, int cycle) {

@@ -224,10 +224,9 @@ solitaire.properties                your settings (all commented out by default)
 
 ### How to read the code comments
 
-Every class has a one-sentence Javadoc comment, and so do the important methods (the rules, the
-solver, the deal, loading files, and the commands), with `@param`, `@return`, and `@throws`. Simple
-getters and small helpers have no comment, because their names already say what they do. Press
-**Ctrl+Q** on a name in IntelliJ to see a comment formatted.
+The code follows "comment the why, not the what": names and small methods already say what the code
+does. Every class has a one-sentence Javadoc comment, and a `//` comment explains a choice only where
+the reason is not obvious, such as why the solver ignores column order or why a card cannot change.
 
 ### Object-oriented principles
 

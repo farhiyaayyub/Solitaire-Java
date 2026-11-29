@@ -1,8 +1,8 @@
 package com.svi.solitaire.enums;
 
 /**
- * The seven kinds of moves in Klondike, each with the kind of pile it takes cards from and the
- * kind of pile it puts them on.
+ * The seven kinds of moves in Klondike, each with the kind of pile it takes cards from and the kind
+ * of pile it puts them on.
  *
  * @author Farhiya Ayyub
  */

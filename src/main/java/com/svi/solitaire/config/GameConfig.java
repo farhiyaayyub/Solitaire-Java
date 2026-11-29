@@ -31,15 +31,6 @@ public record GameConfig(int maxMoves, int defaultGameCount, int maxGameCount,
         requirePositive("simulation.maxGameCount", maxGameCount);
     }
 
-    /**
-     * Reads the default settings, then the player's file if it exists, whose values replace the
-     * defaults.
-     *
-     * @param file the player's settings file
-     * @return the checked settings
-     * @throws IOException if the player's file cannot be read
-     * @throws IllegalArgumentException on an unknown setting name or an invalid value
-     */
     public static GameConfig load(Path file) throws IOException {
         Properties settings = readDefaults();
         Properties overrides = new Properties();

@@ -13,14 +13,6 @@ import com.svi.solitaire.model.Card;
 public abstract class FaroShuffle implements ShuffleStrategyIfc {
     protected abstract boolean startsWithSecondHalf();
 
-    /**
-     * Splits the cards into two equal halves, then takes one card from each half in turn, starting
-     * with the half chosen by startsWithSecondHalf().
-     *
-     * @param cards the cards to shuffle
-     * @return a new list in interleaved order
-     * @throws IllegalArgumentException for an odd number of cards
-     */
     @Override
     public List<Card> shuffle(List<Card> cards) {
         if (cards.size() % 2 != 0) {

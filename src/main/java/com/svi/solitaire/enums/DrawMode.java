@@ -15,11 +15,6 @@ public enum DrawMode {
         this.cardCount = cardCount;
     }
 
-    /**
-     * Returns how many cards one draw turns over.
-     *
-     * @return 1 or 3
-     */
     public int getCardCount() {
         return cardCount;
     }

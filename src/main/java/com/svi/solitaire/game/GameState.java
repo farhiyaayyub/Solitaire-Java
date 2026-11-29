@@ -20,8 +20,7 @@ import com.svi.solitaire.pile.WastePile;
 
 /**
  * The whole board of one game: the stock, the waste, the seven tableau columns, and the four
- * foundations. It deals a new board, copies it, checks for a win, and checks that no card is
- * lost.
+ * foundations.
  *
  * @author Farhiya Ayyub
  */
@@ -43,15 +42,6 @@ public final class GameState {
         this.foundations = foundations;
     }
 
-    /**
-     * Deals a new board: 1 card to column 1, 2 cards to column 2, and so on up to 7, with only
-     * the top card of each column face up. The other 24 cards go to the stock.
-     *
-     * @param deck the deck to deal from; it is emptied
-     * @param drawMode how many cards one draw turns over
-     * @return the new board
-     * @throws IllegalStateException if the deal does not hold 52 different cards
-     */
     public static GameState deal(Deck deck, DrawMode drawMode) {
         List<TableauPile> tableau = new ArrayList<>();
         for (int column = 0; column < TABLEAU_COLUMNS; column++) {
@@ -75,68 +65,31 @@ public final class GameState {
         return state;
     }
 
-    /**
-     * Returns the draw mode of this game.
-     *
-     * @return Draw 1 or Draw 3
-     */
     public DrawMode getDrawMode() {
         return drawMode;
     }
 
-    /**
-     * Returns the stock. Its cards change only through rule-checked pile methods.
-     *
-     * @return the stock pile of this board
-     */
+    // The real piles are returned: their cards change only through rule-checked methods.
     public StockPile getStock() {
         return stock;
     }
 
-    /**
-     * Returns the waste. Its cards change only through rule-checked pile methods.
-     *
-     * @return the waste pile of this board
-     */
     public WastePile getWaste() {
         return waste;
     }
 
-    /**
-     * Returns the seven tableau columns.
-     *
-     * @return an unmodifiable list, index 0 (T1) to 6 (T7)
-     */
     public List<TableauPile> getTableau() {
         return tableau;
     }
 
-    /**
-     * Returns the foundation pile of a suit.
-     *
-     * @param suit the foundation's suit
-     * @return the foundation pile
-     */
     public FoundationPile getFoundation(Suit suit) {
         return foundations.get(suit);
     }
 
-    /**
-     * Returns the pile a move takes cards from.
-     *
-     * @param move the move
-     * @return the stock, the waste, a column, or a foundation
-     */
     public CardPile sourcePile(Move move) {
         return pile(move.from());
     }
 
-    /**
-     * Returns the pile a move puts cards on.
-     *
-     * @param move the move
-     * @return the waste, the stock, a column, or a foundation
-     */
     public CardPile destinationPile(Move move) {
         return pile(move.to());
     }
@@ -150,22 +103,12 @@ public final class GameState {
         };
     }
 
-    /**
-     * Tells whether the game is won.
-     *
-     * @return true when all 52 cards are on the foundations
-     */
     public boolean isWon() {
         // verify() keeps exactly 52 cards on the board, so 52 on the foundations means won.
         int onFoundations = foundations.values().stream().mapToInt(CardPile::size).sum();
         return onFoundations == Deck.CARD_COUNT;
     }
 
-    /**
-     * Makes a full copy of the board. Moves played on the copy do not change the original.
-     *
-     * @return the copy
-     */
     public GameState copy() {
         List<TableauPile> tableauCopy = new ArrayList<>();
         for (TableauPile pile : tableau) {
@@ -178,11 +121,6 @@ public final class GameState {
         return new GameState(drawMode, stock.copy(), waste.copy(), tableauCopy, foundationsCopy);
     }
 
-    /**
-     * Checks that the board holds exactly 52 cards and none appears twice.
-     *
-     * @throws IllegalStateException if a card was lost or duplicated
-     */
     public void verify() {
         List<Card> allCards = new ArrayList<>(stock.getCards());
         allCards.addAll(waste.getCards());

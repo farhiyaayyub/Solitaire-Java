@@ -12,7 +12,7 @@ import com.svi.solitaire.shuffle.ShuffleType;
 
 /**
  * Asks the menu questions in order (deck, shuffle, draw mode, play mode, game count) and returns
- * the finished settings. The menu answers are known only to this class.
+ * the finished settings.
  *
  * @author Farhiya Ayyub
  */
@@ -30,33 +30,15 @@ public final class MenuFlow {
 
     private final ConsoleInput input;
 
-    /**
-     * The settings chosen in one round of the menu.
-     *
-     * @param deck the deck to play: a new standard deck or the loaded card file
-     * @param shuffle how to shuffle the deck
-     * @param drawMode Draw 1 or Draw 3
-     * @param playMode watch one game, or test the win rate
-     * @param gameCount the number of games to simulate; 1 when watching one game
-     */
+    /** The settings chosen in one round of the menu. */
     public record Settings(Deck deck, ShuffleConfiguration shuffle, DrawMode drawMode,
             PlayMode playMode, int gameCount) {
     }
 
-    /**
-     * Creates the menu flow.
-     *
-     * @param input the reader that asks each question
-     */
     public MenuFlow(ConsoleInput input) {
         this.input = Objects.requireNonNull(input);
     }
 
-    /**
-     * Asks every menu question. A card file deck always plays one watched game.
-     *
-     * @return the chosen settings, or empty as soon as the player types q
-     */
     public Optional<Settings> ask() {
         Optional<String> source = input.menu("Choose a deck", FIRST + SECOND,
                 "[1] Standard deck  - a normal 52-card deck",
@@ -80,7 +62,6 @@ public final class MenuFlow {
         return askPlayMode(deck.get(), shuffle.get(), drawMode.get());
     }
 
-    /** Returns a new standard deck, or asks for a card file. */
     private Optional<Deck> askDeck(boolean fromFile) {
         if (fromFile) {
             return input.loadDeck();
@@ -88,7 +69,6 @@ public final class MenuFlow {
         return Optional.of(new Deck());
     }
 
-    /** Asks whether to watch one game or test the win rate, and how many games. */
     private Optional<Settings> askPlayMode(Deck deck, ShuffleConfiguration shuffle,
             DrawMode drawMode) {
         Optional<String> mode = input.menu("What do you want to do?", FIRST + SECOND,
@@ -108,7 +88,6 @@ public final class MenuFlow {
                 gameCount.getAsInt()));
     }
 
-    /** Asks Random, perfect, or, for a card file, no shuffle. */
     private Optional<ShuffleConfiguration> askShuffle(boolean fromFile) {
         Optional<String> selected;
         if (fromFile) {
@@ -129,7 +108,6 @@ public final class MenuFlow {
         return askFaro(fromFile);
     }
 
-    /** Asks In-Faro or Out-Faro, how many times, and, for a standard deck, where to start. */
     private Optional<ShuffleConfiguration> askFaro(boolean fromFile) {
         Optional<String> faro = input.menu("Which perfect shuffle?", FIRST + SECOND,
                 "[1] In-Faro   - the top card moves to 2nd place",
@@ -155,7 +133,6 @@ public final class MenuFlow {
         return Optional.of(new ShuffleConfiguration(type, times.getAsInt(), randomStart));
     }
 
-    /** Asks Draw 1 or Draw 3; the answer is the card count itself. */
     private Optional<DrawMode> askDrawMode() {
         Optional<String> selected = input.menu(
                 "How many cards to turn from the stock each time?", FIRST + THIRD,

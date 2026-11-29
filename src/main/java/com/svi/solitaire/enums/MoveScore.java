@@ -1,12 +1,12 @@
 package com.svi.solitaire.enums;
 
 /**
- * The points the computer player gives each kind of move. A higher total is preferred. The
- * Scores table in README.md explains why each move gets its points.
+ * The points the computer player gives each kind of move.
  *
  * @author Farhiya Ayyub
  */
 public enum MoveScore {
+    // The Scores table in README.md explains why each move gets its points.
     SAFE_FOUNDATION(500),
     REVEAL_BONUS(300),
     WASTE_TO_TABLEAU(80),
