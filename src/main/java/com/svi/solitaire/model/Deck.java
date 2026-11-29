@@ -15,7 +15,6 @@ import com.svi.solitaire.enums.Suit;
  * @author Farhiya Ayyub
  */
 public final class Deck {
-    /** 4 suits x 13 ranks = 52 cards. */
     public static final int CARD_COUNT = Suit.values().length * Rank.values().length;
 
     private final Deque<Card> cards = new ArrayDeque<>();

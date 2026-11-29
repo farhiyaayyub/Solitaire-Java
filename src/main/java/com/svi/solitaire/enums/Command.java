@@ -18,11 +18,8 @@ public enum Command {
     MANUAL(1, "manual"),
     HELP(1, "help", "--help");
 
-    /** The position of the output option or the game count. */
     public static final int OPTION_INDEX = 1;
-    /** The position of the move limit. */
     public static final int MOVES_INDEX = 2;
-    /** The list of commands shown by help. */
     public static final String USAGE = """
             Commands:
               shuffle | menu        Interactive setup (standard deck or card file).

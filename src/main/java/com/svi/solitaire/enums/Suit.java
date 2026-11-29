@@ -12,7 +12,6 @@ public enum Suit {
     CLUBS(2, "C", "♣", false),
     SPADES(3, "S", "♠", false);
 
-    /** One foundation per suit, so 4. */
     public static final int FOUNDATION_COUNT = 4;
 
     private final int index;

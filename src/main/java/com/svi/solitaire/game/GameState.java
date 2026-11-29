@@ -26,7 +26,6 @@ import com.svi.solitaire.pile.WastePile;
  * @author Farhiya Ayyub
  */
 public final class GameState {
-    /** Klondike has 7 tableau columns. */
     public static final int TABLEAU_COLUMNS = 7;
 
     private final DrawMode drawMode;
