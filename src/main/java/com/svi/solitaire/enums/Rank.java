@@ -18,6 +18,15 @@ public enum Rank {
         this.symbol = symbol;
     }
 
+    public static Rank fromValue(int value) {
+        for (Rank rank : values()) {
+            if (rank.value == value) {
+                return rank;
+            }
+        }
+        throw new IllegalArgumentException("No rank with value " + value);
+    }
+
     public int getValue() {
         return value;
     }

@@ -8,15 +8,16 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.List;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
-import com.svi.solitaire.enums.Command;
 import com.svi.solitaire.enums.DrawMode;
+import com.svi.solitaire.shuffle.ShuffleType;
 
-class ConfigAndCommandTest {
+class ConfigAndArgumentsTest {
+    private static final int MAX_GAMES = 100;
+
     @TempDir
     private Path folder;
 
@@ -27,7 +28,7 @@ class ConfigAndCommandTest {
 
         // Assert
         assertEquals(3000, config.maxMoves());
-        assertEquals(100, config.defaultGameCount());
+        assertEquals(MAX_GAMES, config.maxGameCount());
     }
 
     @Test
@@ -54,47 +55,45 @@ class ConfigAndCommandTest {
     }
 
     @Test
-    void commandsAndOptionsAreRead() {
-        // Arrange
-        String[] random = {"random", "--compact", "500"};
-
+    void noArgumentsMeansOneRandomDrawOneGameWithAStandardDeck() {
         // Act
-        Command command = Command.parse(random);
+        Arguments arguments = Arguments.parse(new String[0], MAX_GAMES);
 
         // Assert
-        assertEquals(Command.RANDOM, command);
-        assertTrue(Command.isCompact(random));
-        assertEquals(500, Command.intArgument(random, Command.MOVES_INDEX, 1));
-        assertEquals(Command.MENU, Command.parse(new String[0]));
-        assertFalse(Command.isCompact(new String[] {"guaranteed", "--verbose"}));
+        assertTrue(arguments.isStandardDeck());
+        assertEquals(ShuffleType.RANDOM, arguments.shuffle());
+        assertEquals(DrawMode.ONE, arguments.drawMode());
+        assertEquals(1, arguments.games());
     }
 
     @Test
-    void flagsMayStandAnywhereAndAreRemovedFromTheArguments() {
+    void namedArgumentsAreReadInAnyOrder() {
         // Arrange
-        String[] args = {"simulate", "--draw3", "50", "--no-color"};
+        String[] args = {"games=50", "draw=3", "shuffle=in", "deck=input.txt"};
 
         // Act
-        String[] words = Command.withoutFlags(args);
-        Command command = Command.parse(words);
+        Arguments arguments = Arguments.parse(args, MAX_GAMES);
 
         // Assert
-        assertEquals(List.of("simulate", "50"), List.of(words));
-        assertEquals(DrawMode.THREE, command.drawMode(args));
-        assertTrue(Command.hasFlag(args, Command.NO_COLOR));
-        assertThrows(IllegalArgumentException.class,
-                () -> Command.GUARANTEED.drawMode(new String[] {"guaranteed", "--draw3"}));
+        assertFalse(arguments.isStandardDeck());
+        assertEquals("input.txt", arguments.deck());
+        assertEquals(ShuffleType.IN, arguments.shuffle());
+        assertEquals(DrawMode.THREE, arguments.drawMode());
+        assertEquals(50, arguments.games());
     }
 
     @Test
-    void wrongCommandsAreRejected() {
+    void wrongArgumentsAreRejected() {
         // Act and Assert
-        assertThrows(IllegalArgumentException.class, () -> Command.parse(new String[] {"x"}));
-        assertThrows(IllegalArgumentException.class,
-                () -> Command.parse(new String[] {"validate"}));
-        assertThrows(IllegalArgumentException.class,
-                () -> Command.parse(new String[] {"random", "--foo"}));
-        assertThrows(IllegalArgumentException.class,
-                () -> Command.intArgument(new String[] {"simulate", "x"}, 1, 1));
+        assertThrows(IllegalArgumentException.class, () -> parse("speed=2"));
+        assertThrows(IllegalArgumentException.class, () -> parse("draw=2"));
+        assertThrows(IllegalArgumentException.class, () -> parse("shuffle=twice"));
+        assertThrows(IllegalArgumentException.class, () -> parse("games=0"));
+        assertThrows(IllegalArgumentException.class, () -> parse("games=101"));
+        assertThrows(IllegalArgumentException.class, () -> parse("games=x"));
+    }
+
+    private static Arguments parse(String argument) {
+        return Arguments.parse(new String[] {argument}, MAX_GAMES);
     }
 }

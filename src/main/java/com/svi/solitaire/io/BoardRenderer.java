@@ -2,18 +2,20 @@ package com.svi.solitaire.io;
 
 import java.io.PrintStream;
 import java.util.List;
+import java.util.Locale;
 import java.util.Objects;
 
+import com.svi.solitaire.enums.GameStatus;
+import com.svi.solitaire.enums.Rank;
 import com.svi.solitaire.enums.Suit;
 import com.svi.solitaire.game.GameState;
-import com.svi.solitaire.game.SolitaireGame;
-import com.svi.solitaire.model.Card;
-import com.svi.solitaire.pile.CardPile;
-import com.svi.solitaire.pile.TableauPile;
+import com.svi.solitaire.game.ObservableBoard;
+import com.svi.solitaire.game.ObservableBoard.VisibleCard;
+import com.svi.solitaire.move.Move;
 
 /**
- * Prints the board: the stock and the waste, the foundations, the seven columns, a legend, and the
- * move count and status.
+ * Prints the board as the player sees it: the stock and the waste, the foundations, and the seven
+ * columns.
  *
  * @author Farhiya Ayyub
  */
@@ -29,85 +31,93 @@ public final class BoardRenderer {
         this.out = Objects.requireNonNull(out);
     }
 
-    public void render(SolitaireGame game) {
-        GameState board = game.getState();
-        section(out, "STOCK & WASTE");
-        out.println("  Draw " + board.getDrawMode().getCardCount());
+    public void render(ObservableBoard board, int moves, GameStatus status) {
+        out.println("\n  STOCK & WASTE (Draw " + board.drawMode().getCardCount() + ")");
         String stock = HIDDEN_SLOT;
-        if (board.getStock().isEmpty()) {
+        if (board.stockSize() == 0) {
             stock = EMPTY_SLOT;
         }
         out.printf("  Stock: %s  (%d cards)    Waste: %s  (%d cards)%n", stock,
-                board.getStock().size(), wasteText(board), board.getWaste().size());
-        section(out, "FOUNDATIONS (Ace to King)");
+                board.stockSize(), wasteText(board), board.waste().size());
+        out.println("\n  FOUNDATIONS (Ace to King)");
         StringBuilder names = new StringBuilder("  ");
         StringBuilder tops = new StringBuilder("  ");
         for (Suit suit : Suit.values()) {
             names.append(pad(suit.getSymbol() + " " + suit.name(), FOUNDATION_WIDTH));
-            tops.append(topOrEmpty(board.getFoundation(suit)));
+            tops.append(pad(foundationText(board, suit), FOUNDATION_WIDTH));
         }
         out.println(names);
         out.println(tops);
         renderTableau(board);
-        out.println("\n  " + HIDDEN_SLOT + " Face down    " + EMPTY_SLOT + " Empty pile");
-        out.println("\n  Moves: " + game.getMoves() + " | " + game.getStatus().getDescription());
+        out.println("\n  Moves: " + moves + " | " + status.getDescription());
     }
 
-    static void section(PrintStream out, String title) {
-        out.println("\n  " + ConsoleColor.CYAN.paint(title));
+    static String cardText(VisibleCard card) {
+        if (card.isHidden()) {
+            return HIDDEN_SLOT;
+        }
+        return "[" + card.suit().getCode() + "-" + card.rank().getSymbol() + "]";
     }
 
-    private void renderTableau(GameState board) {
-        section(out, "TABLEAU");
+    static String pileName(Move.PileRef pile) {
+        return switch (pile.type()) {
+            case STOCK -> "the stock";
+            case WASTE -> "the waste";
+            case TABLEAU -> "T" + (pile.index() + 1);
+            case FOUNDATION -> "the " + Suit.fromIndex(pile.index()).name().toLowerCase(Locale.ROOT)
+                    + " foundation";
+        };
+    }
+
+    static VisibleCard foundationTop(ObservableBoard board, Suit suit) {
+        return new VisibleCard(Rank.fromValue(board.foundations().get(suit)), suit);
+    }
+
+    private void renderTableau(ObservableBoard board) {
+        out.println("\n  TABLEAU");
         StringBuilder header = new StringBuilder("  ");
-        for (TableauPile pile : board.getTableau()) {
-            header.append(pad(pile.getName(), COLUMN_WIDTH));
+        for (int column = 0; column < GameState.TABLEAU_COLUMNS; column++) {
+            header.append(pad("T" + (column + 1), COLUMN_WIDTH));
         }
         out.println(header);
-        List<List<Card>> columns = board.getTableau().stream().map(CardPile::getCards).toList();
-        int rows = Math.max(1, columns.stream().mapToInt(List::size).max().orElse(0));
+        int rows = Math.max(1, board.tableau().stream().mapToInt(List::size).max().orElse(0));
         for (int row = 0; row < rows; row++) {
             StringBuilder line = new StringBuilder("  ");
-            for (List<Card> column : columns) {
-                if (row < column.size()) {
-                    line.append(showCard(column.get(row), COLUMN_WIDTH));
-                } else if (row == 0) {
-                    line.append(pad(EMPTY_SLOT, COLUMN_WIDTH));
-                } else {
-                    line.append(pad("", COLUMN_WIDTH));
-                }
+            for (List<VisibleCard> column : board.tableau()) {
+                line.append(pad(cellText(column, row), COLUMN_WIDTH));
             }
             out.println(line);
         }
     }
 
-    private static String wasteText(GameState board) {
-        List<Card> waste = board.getWaste().getCards();
+    private static String cellText(List<VisibleCard> column, int row) {
+        if (row < column.size()) {
+            return cardText(column.get(row));
+        }
+        if (row == 0) {
+            return EMPTY_SLOT;
+        }
+        return "";
+    }
+
+    private static String wasteText(ObservableBoard board) {
+        List<VisibleCard> waste = board.waste();
         if (waste.isEmpty()) {
             return EMPTY_SLOT;
         }
-        int shown = Math.min(board.getDrawMode().getCardCount(), waste.size());
+        // In Draw 3 the last three cards drawn are shown, top card last.
+        int shown = Math.min(board.drawMode().getCardCount(), waste.size());
         StringBuilder text = new StringBuilder();
-        for (Card card : waste.subList(waste.size() - shown, waste.size())) {
-            text.append(showCard(card, 0));
-        }
+        waste.subList(waste.size() - shown, waste.size())
+                .forEach(card -> text.append(cardText(card)));
         return text.toString();
     }
 
-    private static String topOrEmpty(CardPile pile) {
-        if (pile.isEmpty()) {
-            return pad(EMPTY_SLOT, FOUNDATION_WIDTH);
+    private static String foundationText(ObservableBoard board, Suit suit) {
+        if (board.foundations().get(suit) == 0) {
+            return EMPTY_SLOT;
         }
-        return showCard(pile.getTop(), FOUNDATION_WIDTH);
-    }
-
-    private static String showCard(Card card, int width) {
-        String text = card.toString();
-        String padding = " ".repeat(Math.max(0, width - text.length()));
-        if (card.isFaceUp() && card.isRed()) {
-            return ConsoleColor.RED.paint(text) + padding;
-        }
-        return text + padding;
+        return cardText(foundationTop(board, suit));
     }
 
     private static String pad(String text, int width) {

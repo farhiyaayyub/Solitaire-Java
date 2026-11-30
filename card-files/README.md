@@ -1,10 +1,11 @@
 # Card files for the panel demonstration
 
-These are actual input files consumed by CardFileLoader, not example output. Open a file in IntelliJ, point out its contents, then run the matching command from the project root.
+These are actual input files read by `CardFileLoader`, not example output. Open a file in IntelliJ, point out its
+contents, then run the matching command from the project root.
 
 | Resource | What to show | Expected result |
 | --- | --- | --- |
-| input.txt | Four lines of 13 cards, all distinct | Accepted: 52 unique cards |
+| input.txt | Four lines of 13 cards, all distinct | Accepted: the game is played |
 | duplicate.txt | H-A at line 1 and again at the end of line 4 | Duplicate card H-A on line 4 |
 | invalid.txt | Z-K on line 1 | Unknown suit Z |
 | invalid-rank.txt | D-15 on line 1 | Unknown rank 15 |
@@ -14,14 +15,16 @@ These are actual input files consumed by CardFileLoader, not example output. Ope
 ## Show one case
 
 ```powershell
-./run.ps1 validate duplicate.txt
+./run.ps1 deck=duplicate.txt
 ```
 
-The bare filename is resolved in this folder. An explicit path works too:
+The bare file name is looked up in this folder. An explicit path works too:
 
 ```powershell
-./run.ps1 validate card-files/input.txt
+./run.ps1 deck=card-files/input.txt shuffle=none
 ```
+
+`shuffle=none` deals the file's order exactly; add `draw=3` for Draw 3.
 
 ## Run all cases
 
@@ -29,15 +32,13 @@ The bare filename is resolved in this folder. An explicit path works too:
 ./demo-validation.ps1
 ```
 
-The seventh case deliberately names a missing file. It has no resource file because its purpose is to demonstrate the missing-file error.
-
-## Play a file deck
-
-Run `./run.ps1`, choose `[2] Card file`, and enter `input.txt`. Then choose a shuffle (or `[3] No
-shuffle` to deal the file order exactly) and Draw 1 or Draw 3. An invalid file shows its error and asks again.
+The seventh case deliberately names a missing file. It has no resource file because its purpose is to show the
+missing-file error.
 
 ## Explain the logic
 
-Read file -> split tokens -> validate suit-rank format -> match enum values -> reject duplicate identities with HashSet -> require 52 unique cards -> create Deck.
+Read file -> split tokens -> check the suit-rank format -> match the enum values -> reject duplicates with a
+HashSet -> require 52 unique cards -> create the Deck.
 
-Validation stops at the first error. File failures and invalid card data are handled separately. Interactive play lets the user retry; the validate command reports an exit code for the demo script to check. These external demo resources are read from disk, not bundled classpath resources.
+Checking stops at the first error, and the error names the line. A missing file ends with exit code 1 and invalid
+card data with exit code 2, which the demo script checks.

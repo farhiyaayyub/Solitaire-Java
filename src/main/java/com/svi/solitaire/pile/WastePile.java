@@ -1,5 +1,7 @@
 package com.svi.solitaire.pile;
 
+import java.util.List;
+
 import com.svi.solitaire.model.Card;
 
 /**
@@ -10,8 +12,8 @@ import com.svi.solitaire.model.Card;
 public final class WastePile extends CardPile {
 
     @Override
-    public boolean accepts(Card card) {
-        return false;
+    public boolean canReceive(List<Card> incoming) {
+        return !incoming.isEmpty();
     }
 
     @Override
@@ -20,7 +22,8 @@ public final class WastePile extends CardPile {
     }
 
     @Override
-    public String getName() {
-        return "the waste";
+    protected void receive(List<Card> incoming) {
+        // Cards are drawn one at a time from the top of the stock, so they land in reverse.
+        incoming.reversed().forEach(card -> addToTop(card.faceUp()));
     }
 }

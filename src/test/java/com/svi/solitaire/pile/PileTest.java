@@ -21,44 +21,43 @@ class PileTest {
     @Test
     void emptyColumnAcceptsOnlyAKing() {
         // Arrange
-        TableauPile empty = new TableauPile(0, List.of());
+        TableauPile empty = new TableauPile(List.of());
 
         // Act and Assert
-        assertTrue(empty.accepts(new Card(Suit.CLUBS, Rank.KING).faceUp()));
-        assertFalse(empty.accepts(RED_NINE));
+        assertTrue(empty.canReceive(List.of(new Card(Suit.CLUBS, Rank.KING).faceUp())));
+        assertFalse(empty.canReceive(List.of(RED_NINE)));
     }
 
     @Test
     void columnAcceptsOneRankLowerOfTheOtherColor() {
         // Arrange
-        TableauPile column = new TableauPile(0, List.of(BLACK_TEN));
+        TableauPile column = new TableauPile(List.of(BLACK_TEN));
 
         // Act and Assert
-        assertTrue(column.accepts(RED_NINE));
-        assertFalse(column.accepts(BLACK_NINE));
+        assertTrue(column.canReceive(List.of(RED_NINE)));
+        assertFalse(column.canReceive(List.of(BLACK_NINE)));
     }
 
     @Test
     void dealtColumnShowsOnlyItsTopCard() {
         // Arrange and Act
-        TableauPile column = new TableauPile(2, List.of(BLACK_NINE, BLACK_TEN, RED_NINE));
+        TableauPile column = new TableauPile(List.of(BLACK_NINE, BLACK_TEN, RED_NINE));
 
         // Assert
         assertFalse(column.getCards().get(0).isFaceUp());
         assertFalse(column.getCards().get(1).isFaceUp());
         assertTrue(column.getTop().isFaceUp());
-        assertEquals("T3", column.getName());
+        assertFalse(column.canGive(2));
     }
 
     @Test
     void movingARunRevealsTheNewTopCard() {
         // Arrange
-        Card hidden = new Card(Suit.DIAMONDS, Rank.TWO);
-        TableauPile source = new TableauPile(0, List.of(hidden, RED_NINE));
-        TableauPile destination = new TableauPile(1, List.of(BLACK_TEN));
+        TableauPile source = new TableauPile(List.of(new Card(Suit.DIAMONDS, Rank.TWO), RED_NINE));
+        TableauPile destination = new TableauPile(List.of(BLACK_TEN));
 
         // Act
-        source.moveSequenceTo(destination, 1);
+        source.moveTo(destination, 1);
 
         // Assert
         assertEquals(RED_NINE, destination.getTop());
@@ -66,29 +65,28 @@ class PileTest {
     }
 
     @Test
-    void illegalRunIsRefused() {
+    void illegalMoveIsRefused() {
         // Arrange
-        TableauPile source = new TableauPile(0, List.of(BLACK_NINE));
-        TableauPile destination = new TableauPile(1, List.of(BLACK_TEN));
+        TableauPile source = new TableauPile(List.of(BLACK_NINE));
+        TableauPile destination = new TableauPile(List.of(BLACK_TEN));
 
         // Act and Assert
-        assertThrows(IllegalArgumentException.class,
-                () -> source.moveSequenceTo(destination, 1));
+        assertThrows(IllegalArgumentException.class, () -> source.moveTo(destination, 1));
     }
 
     @Test
     void foundationAcceptsItsSuitFromAceUp() {
         // Arrange
         FoundationPile hearts = new FoundationPile(Suit.HEARTS);
-        TableauPile column = new TableauPile(0, List.of(new Card(Suit.HEARTS, Rank.ACE)));
+        TableauPile column = new TableauPile(List.of(new Card(Suit.HEARTS, Rank.ACE)));
 
         // Act
-        column.moveTopTo(hearts);
+        column.moveTo(hearts, 1);
 
         // Assert
         assertEquals(1, hearts.size());
-        assertTrue(hearts.accepts(new Card(Suit.HEARTS, Rank.TWO).faceUp()));
-        assertFalse(hearts.accepts(new Card(Suit.SPADES, Rank.TWO).faceUp()));
+        assertTrue(hearts.canReceive(List.of(new Card(Suit.HEARTS, Rank.TWO).faceUp())));
+        assertFalse(hearts.canReceive(List.of(new Card(Suit.SPADES, Rank.TWO).faceUp())));
     }
 
     @Test
@@ -97,13 +95,11 @@ class PileTest {
         List<Card> order = List.of(RED_NINE, BLACK_TEN, BLACK_NINE);
         StockPile stock = new StockPile(order);
         WastePile waste = new WastePile();
-        for (int draw = 0; draw < order.size(); draw++) {
-            stock.drawTo(waste);
-        }
+        stock.moveTo(waste, order.size());
 
         // Act
-        stock.recycle(waste);
-        stock.drawTo(waste);
+        waste.moveTo(stock, order.size());
+        stock.moveTo(waste, 1);
 
         // Assert
         assertEquals(order.getFirst(), waste.getTop());

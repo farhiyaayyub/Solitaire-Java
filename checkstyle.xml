@@ -24,6 +24,12 @@
             <property name="commentFormat" value=".+"/>
         </module>
         <module name="NeedBraces"/>
+        <module name="NestedForDepth">
+            <property name="max" value="1"/>
+        </module>
+        <module name="NestedIfDepth">
+            <property name="max" value="1"/>
+        </module>
         <module name="MethodLength">
             <property name="max" value="30"/>
         </module>

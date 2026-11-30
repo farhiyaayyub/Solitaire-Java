@@ -6,26 +6,19 @@ package com.svi.solitaire.shuffle;
  * @author Farhiya Ayyub
  */
 public enum ShuffleType {
-    RANDOM(new RandomShuffle(), 1),
-    IN(new InFaroShuffle(), 52),
-    OUT(new OutFaroShuffle(), 8),
-    NONE(new NoShuffle(), 1);
+    RANDOM(new RandomShuffle()),
+    IN(new InFaroShuffle()),
+    OUT(new OutFaroShuffle()),
+    NONE(new NoShuffle());
 
     private final ShuffleStrategyIfc strategy;
-    // After this many shuffles a 52-card deck is back in its first order.
-    private final int cycle;
 
-    ShuffleType(ShuffleStrategyIfc strategy, int cycle) {
+    ShuffleType(ShuffleStrategyIfc strategy) {
         this.strategy = strategy;
-        this.cycle = cycle;
     }
 
     public ShuffleStrategyIfc getStrategy() {
         return strategy;
-    }
-
-    public int getCycle() {
-        return cycle;
     }
 
     public boolean isFaro() {

@@ -6,7 +6,8 @@ import java.util.List;
 import com.svi.solitaire.model.Card;
 
 /**
- * The parent class of every pile on the board.
+ * The parent class of every pile on the board. Each kind of pile decides which cards it may give
+ * and receive, so moving cards needs no check of the pile's kind.
  *
  * @author Farhiya Ayyub
  */
@@ -29,31 +30,31 @@ public abstract class CardPile {
         return cards.getLast();
     }
 
-    public abstract boolean accepts(Card card);
+    public List<Card> getTop(int count) {
+        return getCards().subList(size() - count, size());
+    }
+
+    public boolean canGive(int count) {
+        return count >= 1 && count <= size();
+    }
+
+    public abstract boolean canReceive(List<Card> incoming);
 
     public abstract CardPile copy();
 
-    public abstract String getName();
-
-    public void moveTopTo(CardPile destination) {
-        if (isEmpty() || !destination.accepts(getTop())) {
-            throw new IllegalArgumentException("Pile does not accept this card");
+    public void moveTo(CardPile destination, int count) {
+        if (!canGive(count) || !destination.canReceive(getTop(count))) {
+            throw new IllegalArgumentException("These piles cannot exchange " + count + " cards");
         }
-        destination.addToTop(takeTop());
-    }
-
-    protected Card takeTop() {
-        Card removed = cards.removeLast();
-        onTopRemoved();
-        return removed;
-    }
-
-    protected List<Card> removeTopCards(int count) {
         List<Card> top = cards.subList(size() - count, size());
-        List<Card> removed = new ArrayList<>(top);
+        List<Card> moving = new ArrayList<>(top);
         top.clear();
         onTopRemoved();
-        return removed;
+        destination.receive(moving);
+    }
+
+    protected void receive(List<Card> incoming) {
+        cards.addAll(incoming);
     }
 
     protected void addToTop(Card card) {

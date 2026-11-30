@@ -11,10 +11,8 @@ import com.svi.solitaire.model.Card;
  * @author Farhiya Ayyub
  */
 public final class TableauPile extends CardPile {
-    private final int column;
 
-    public TableauPile(int column, List<Card> dealtCards) {
-        this.column = column;
+    public TableauPile(List<Card> dealtCards) {
         for (Card card : dealtCards) {
             addToTop(card.faceDown());
         }
@@ -22,56 +20,40 @@ public final class TableauPile extends CardPile {
     }
 
     @Override
-    public boolean accepts(Card card) {
-        if (card == null || !card.isFaceUp()) {
+    public boolean canGive(int count) {
+        if (!super.canGive(count)) {
             return false;
         }
-        if (isEmpty()) {
-            return card.getRank() == Rank.KING;
-        }
-        return getTop().isFaceUp() && fitsBelow(getTop(), card);
-    }
-
-    @Override
-    public TableauPile copy() {
-        return copyCardsInto(new TableauPile(column, List.of()));
-    }
-
-    @Override
-    public String getName() {
-        return "T" + (column + 1);
-    }
-
-    public boolean isValidSequence(int count) {
-        if (count < 1 || count > size()) {
-            return false;
-        }
-        List<Card> run = getCards().subList(size() - count, size());
+        List<Card> run = getTop(count);
         for (int index = 0; index < run.size(); index++) {
-            if (!run.get(index).isFaceUp()) {
-                return false;
-            }
-            if (index + 1 < run.size() && !fitsBelow(run.get(index), run.get(index + 1))) {
+            boolean breaksRun = index + 1 < run.size()
+                    && !fitsBelow(run.get(index), run.get(index + 1));
+            if (!run.get(index).isFaceUp() || breaksRun) {
                 return false;
             }
         }
         return true;
     }
 
-    public Card getSequenceStart(int count) {
-        return getCards().get(size() - count);
-    }
-
-    public void moveSequenceTo(TableauPile destination, int count) {
-        if (!isValidSequence(count) || !destination.accepts(getSequenceStart(count))) {
-            throw new IllegalArgumentException("Invalid sequence of " + count + " cards");
+    @Override
+    public boolean canReceive(List<Card> incoming) {
+        if (incoming.isEmpty() || !incoming.getFirst().isFaceUp()) {
+            return false;
         }
-        removeTopCards(count).forEach(destination::addToTop);
+        if (isEmpty()) {
+            return incoming.getFirst().getRank() == Rank.KING;
+        }
+        return getTop().isFaceUp() && fitsBelow(getTop(), incoming.getFirst());
     }
 
     @Override
-    // Klondike rule: the card left on top of a column is turned face up.
+    public TableauPile copy() {
+        return copyCardsInto(new TableauPile(List.of()));
+    }
+
+    @Override
     protected void onTopRemoved() {
+        // Klondike rule: the card left on top of a column is turned face up.
         revealTop();
     }
 

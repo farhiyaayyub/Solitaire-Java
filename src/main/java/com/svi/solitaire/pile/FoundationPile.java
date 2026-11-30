@@ -1,13 +1,13 @@
 package com.svi.solitaire.pile;
 
-import java.util.Locale;
+import java.util.List;
 import java.util.Objects;
 
 import com.svi.solitaire.enums.Suit;
 import com.svi.solitaire.model.Card;
 
 /**
- * One of the four foundation piles.
+ * One of the four foundation piles, built from Ace to King in one suit.
  *
  * @author Farhiya Ayyub
  */
@@ -19,18 +19,17 @@ public final class FoundationPile extends CardPile {
     }
 
     @Override
-    public boolean accepts(Card card) {
-        return card != null && card.isFaceUp() && card.getSuit() == suit
+    public boolean canReceive(List<Card> incoming) {
+        if (incoming.size() != 1) {
+            return false;
+        }
+        Card card = incoming.getFirst();
+        return card.isFaceUp() && card.getSuit() == suit
                 && card.getRank().getValue() == size() + 1;
     }
 
     @Override
     public FoundationPile copy() {
         return copyCardsInto(new FoundationPile(suit));
-    }
-
-    @Override
-    public String getName() {
-        return "the " + suit.name().toLowerCase(Locale.ROOT) + " foundation";
     }
 }
