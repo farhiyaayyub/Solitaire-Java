@@ -15,7 +15,8 @@ try {
         Write-Host ""
         Write-Host ("CASE: {0} - {1}" -f $case.File, $case.Description)
         Write-Host ("Expected exit code: {0}" -f $case.Expected)
-        & "$PSScriptRoot/run.ps1" validate $case.File
+        # A valid deck plays a whole game; only the result line is shown here.
+        & "$PSScriptRoot/run.ps1" "deck=$($case.File)" shuffle=none | Select-Object -Last 1
         $actualExitCode = $LASTEXITCODE
         if ($actualExitCode -eq $case.Expected) {
             $passed++
