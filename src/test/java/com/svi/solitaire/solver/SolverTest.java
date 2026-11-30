@@ -1,12 +1,13 @@
 package com.svi.solitaire.solver;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.IOException;
 import java.nio.file.Path;
 import java.util.HashSet;
-import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 
 import org.junit.jupiter.api.Test;
@@ -15,67 +16,79 @@ import org.junit.jupiter.params.provider.EnumSource;
 
 import com.svi.solitaire.enums.DrawMode;
 import com.svi.solitaire.enums.GameStatus;
-import com.svi.solitaire.game.GameState;
+import com.svi.solitaire.game.ObservableBoard;
 import com.svi.solitaire.game.SolitaireGame;
 import com.svi.solitaire.io.CardFileLoader;
-import com.svi.solitaire.model.Card;
 import com.svi.solitaire.model.Deck;
 import com.svi.solitaire.move.Move;
 import com.svi.solitaire.shuffle.ShuffleConfiguration;
+import com.svi.solitaire.shuffle.ShuffleType;
 
 class SolverTest {
     private static final int MAX_MOVES = 3000;
     private static final int GAMES = 20;
+
+    private final VisibleSolver solver = new VisibleSolver();
 
     @ParameterizedTest
     @EnumSource(DrawMode.class)
     void bundledDeckIsWonInBothDrawModes(DrawMode drawMode) throws IOException {
         // Arrange
         Deck deck = new CardFileLoader(Path.of("card-files")).load(Path.of("input.txt"));
-        GameState board = GameState.deal(deck, drawMode);
+        SolitaireGame game = new SolitaireGame(deck, drawMode);
 
         // Act
-        SolitaireSolverIfc.Result result = new VisibleSolver(MAX_MOVES).solve(board);
-
-        // Assert
-        assertEquals(GameStatus.WON, result.status());
-    }
-
-    @Test
-    void solverNeverReturnsToAPositionItHasReached() {
-        for (int game = 0; game < GAMES; game++) {
-            // Arrange
-            GameState board = GameState.deal(new Deck(randomOrder()), DrawMode.ONE);
-            SolitaireGame replay = new SolitaireGame(board);
-            Set<ObservableBoard> seen = new HashSet<>();
-            seen.add(ObservableBoard.from(board));
-
-            // Act
-            SolitaireSolverIfc.Result result = new VisibleSolver(MAX_MOVES).solve(board);
-
-            // Assert
-            for (Move move : result.moves()) {
-                replay.play(move);
-                assertTrue(seen.add(ObservableBoard.from(replay.getState())));
-            }
-            assertTrue(result.status() != GameStatus.LIMIT_REACHED);
-        }
-    }
-
-    @Test
-    void guaranteedDealIsWonByItsSolution() {
-        // Arrange
-        SolvableDealProvider.VerifiedDeal deal = new SolvableDealProvider().create();
-        SolitaireGame game = new SolitaireGame(deal.state());
-
-        // Act
-        deal.solution().forEach(game::play);
+        playToTheEnd(game, null);
 
         // Assert
         assertEquals(GameStatus.WON, game.getStatus());
     }
 
-    private static List<Card> randomOrder() {
-        return ShuffleConfiguration.RANDOM.prepareDeck().getDrawOrder();
+    @Test
+    void solverNeverReturnsToAPositionItHasReached() {
+        ShuffleConfiguration random = new ShuffleConfiguration(ShuffleType.RANDOM, false);
+        for (int game = 0; game < GAMES; game++) {
+            // Arrange
+            SolitaireGame solitaire = new SolitaireGame(random.prepareDeck(new Deck()),
+                    DrawMode.ONE);
+            Set<ObservableBoard> seen = new HashSet<>();
+
+            // Act
+            playToTheEnd(solitaire, seen);
+
+            // Assert
+            assertEquals(solitaire.getMoves() + 1, seen.size());
+            assertNotEquals(GameStatus.LIMIT_REACHED, solitaire.getStatus());
+        }
+    }
+
+    @Test
+    void solverDoesNotChangeTheGame() {
+        // Arrange
+        SolitaireGame game = new SolitaireGame(new Deck(), DrawMode.ONE);
+        ObservableBoard before = game.getBoard();
+        solver.startGame();
+
+        // Act
+        Optional<Move> move = solver.chooseMove(game);
+
+        // Assert
+        assertTrue(move.isPresent());
+        assertEquals(before, game.getBoard());
+    }
+
+    /** Plays like GameController does, collecting every position reached when asked to. */
+    private void playToTheEnd(SolitaireGame game, Set<ObservableBoard> seen) {
+        solver.startGame();
+        while (game.getStatus() == GameStatus.RUNNING && game.getMoves() < MAX_MOVES) {
+            if (seen != null) {
+                seen.add(game.getBoard());
+            }
+            Optional<Move> move = solver.chooseMove(game);
+            move.ifPresentOrElse(game::play, () -> game.finish(GameStatus.STUCK));
+        }
+        if (seen != null) {
+            seen.add(game.getBoard());
+        }
     }
 }

@@ -1,2 +1,2 @@
-/** Klondike Solitaire with a computer player: the entry point and the command-line commands. */
+/** Klondike Solitaire with a computer player: the entry point. */
 package com.svi.solitaire;

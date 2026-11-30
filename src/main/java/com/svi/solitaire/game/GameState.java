@@ -49,7 +49,7 @@ public final class GameState {
             for (int cardIndex = 0; cardIndex <= column; cardIndex++) {
                 columnCards.add(deck.draw());
             }
-            tableau.add(new TableauPile(column, columnCards));
+            tableau.add(new TableauPile(columnCards));
         }
         List<Card> stockCards = new ArrayList<>();
         while (!deck.isEmpty()) {
@@ -86,15 +86,7 @@ public final class GameState {
         return foundations.get(suit);
     }
 
-    public CardPile sourcePile(Move move) {
-        return pile(move.from());
-    }
-
-    public CardPile destinationPile(Move move) {
-        return pile(move.to());
-    }
-
-    private CardPile pile(Move.PileRef ref) {
+    public CardPile pile(Move.PileRef ref) {
         return switch (ref.type()) {
             case STOCK -> stock;
             case WASTE -> waste;

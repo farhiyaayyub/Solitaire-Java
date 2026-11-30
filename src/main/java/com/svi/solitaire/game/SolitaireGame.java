@@ -1,33 +1,49 @@
 package com.svi.solitaire.game;
 
+import java.util.List;
 import java.util.Objects;
 
+import com.svi.solitaire.enums.DrawMode;
 import com.svi.solitaire.enums.GameStatus;
+import com.svi.solitaire.model.Deck;
 import com.svi.solitaire.move.Move;
+import com.svi.solitaire.move.MoveGenerator;
 import com.svi.solitaire.move.MoveValidator;
 
 /**
- * The game engine.
+ * One game of Klondike: the only board, the move count, and the status. Players and the screen
+ * read it through its view; only play() changes it, and only with a legal move.
  *
  * @author Farhiya Ayyub
  */
-public final class SolitaireGame {
+public final class SolitaireGame implements GameViewIfc {
     private static final MoveValidator VALIDATOR = new MoveValidator();
+    private static final MoveGenerator GENERATOR = new MoveGenerator();
 
-    private final GameState state;
+    private final GameState board;
     private int moves;
     private GameStatus status = GameStatus.RUNNING;
 
-    public SolitaireGame(GameState state) {
-        state.verify();
-        this.state = state.copy();
-        if (this.state.isWon()) {
-            status = GameStatus.WON;
-        }
+    public SolitaireGame(Deck deck, DrawMode drawMode) {
+        this.board = GameState.deal(deck, drawMode);
     }
 
-    public GameState getState() {
-        return state.copy();
+    @Override
+    public ObservableBoard getBoard() {
+        return ObservableBoard.from(board);
+    }
+
+    @Override
+    public List<Move> getLegalMoves() {
+        return GENERATOR.generate(board);
+    }
+
+    @Override
+    public ObservableBoard preview(Move move) {
+        // The look-ahead uses a private scratch copy; the game itself keeps a single board.
+        GameState next = board.copy();
+        apply(next, move);
+        return ObservableBoard.from(next);
     }
 
     public int getMoves() {
@@ -38,50 +54,27 @@ public final class SolitaireGame {
         return status;
     }
 
+    public void play(Move move) {
+        apply(board, move);
+        board.verify();
+        moves++;
+        if (board.isWon()) {
+            status = GameStatus.WON;
+        }
+    }
+
     public void finish(GameStatus finalStatus) {
         Objects.requireNonNull(finalStatus, "finalStatus");
-        if (finalStatus == GameStatus.WON && !state.isWon()) {
+        if (finalStatus == GameStatus.WON && !board.isWon()) {
             throw new IllegalArgumentException("Cannot declare an unfinished board won");
         }
-        if (state.isWon()) {
-            status = GameStatus.WON;
-        } else {
-            status = finalStatus;
-        }
+        status = finalStatus;
     }
 
-    public void play(Move move) {
-        if (!VALIDATOR.isLegal(state, move)) {
+    private static void apply(GameState target, Move move) {
+        if (!VALIDATOR.isLegal(target, move)) {
             throw new IllegalStateException("Illegal move: " + move);
         }
-        applyLegalMove(state, move);
-        state.verify();
-        moves++;
-        if (state.isWon()) {
-            status = GameStatus.WON;
-        }
-    }
-
-    public static void apply(GameState board, Move move) {
-        if (!VALIDATOR.isLegal(board, move)) {
-            throw new IllegalArgumentException("Illegal move: " + move);
-        }
-        applyLegalMove(board, move);
-    }
-
-    private static void applyLegalMove(GameState board, Move move) {
-        switch (move.type()) {
-            case DRAW -> {
-                for (int drawIndex = 0; drawIndex < move.count(); drawIndex++) {
-                    board.getStock().drawTo(board.getWaste());
-                }
-            }
-            case RECYCLE -> board.getStock().recycle(board.getWaste());
-            case TABLEAU_TO_TABLEAU -> board.getTableau().get(move.from().index())
-                    .moveSequenceTo(board.getTableau().get(move.to().index()), move.count());
-            case TABLEAU_TO_FOUNDATION, WASTE_TO_TABLEAU, WASTE_TO_FOUNDATION,
-                    FOUNDATION_TO_TABLEAU ->
-                    board.sourcePile(move).moveTopTo(board.destinationPile(move));
-        }
+        target.pile(move.from()).moveTo(target.pile(move.to()), move.count());
     }
 }

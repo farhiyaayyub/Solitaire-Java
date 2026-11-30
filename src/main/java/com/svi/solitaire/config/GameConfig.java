@@ -12,12 +12,11 @@ import java.util.Properties;
 import java.util.Set;
 
 /**
- * The program settings: the solver's move limit, the game counts, and the card-files folder.
+ * The program settings: the move limit, the highest game count, and the card-files folder.
  *
  * @author Farhiya Ayyub
  */
-public record GameConfig(int maxMoves, int defaultGameCount, int maxGameCount,
-        Path cardFilesFolder) {
+public record GameConfig(int maxMoves, int maxGameCount, Path cardFilesFolder) {
 
     public static final Path DEFAULT_FILE = Path.of("solitaire.properties");
 
@@ -27,7 +26,6 @@ public record GameConfig(int maxMoves, int defaultGameCount, int maxGameCount,
     public GameConfig {
         Objects.requireNonNull(cardFilesFolder, "cardFilesFolder");
         requirePositive("solver.maxMoves", maxMoves);
-        requirePositive("simulation.defaultGameCount", defaultGameCount);
         requirePositive("simulation.maxGameCount", maxGameCount);
     }
 
@@ -48,10 +46,9 @@ public record GameConfig(int maxMoves, int defaultGameCount, int maxGameCount,
         settings.putAll(overrides);
         Path cardFilesFolder = Path.of(settings.getProperty("cardFiles.folder").trim());
         int maxMoves = readInt(settings, file, fromFile, "solver.maxMoves");
-        int defaultGameCount = readInt(settings, file, fromFile, "simulation.defaultGameCount");
         int maxGameCount = readInt(settings, file, fromFile, "simulation.maxGameCount");
         try {
-            return new GameConfig(maxMoves, defaultGameCount, maxGameCount, cardFilesFolder);
+            return new GameConfig(maxMoves, maxGameCount, cardFilesFolder);
         } catch (IllegalArgumentException exception) {
             String name = exception.getMessage().split(" ")[0];
             throw new IllegalArgumentException(

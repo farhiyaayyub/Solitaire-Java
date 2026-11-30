@@ -62,39 +62,24 @@ class ShuffleTest {
     }
 
     @Test
-    void chosenNumberOfFarosIsApplied() {
+    void faroOfAnOrderedDeckIsAlwaysTheSameDeal() {
         // Arrange
-        ShuffleConfiguration twice = new ShuffleConfiguration(ShuffleType.OUT, 2, false);
-        List<Card> expected = ShuffleType.OUT.getStrategy()
-                .shuffle(ShuffleType.OUT.getStrategy().shuffle(ordered));
+        ShuffleConfiguration faro = new ShuffleConfiguration(ShuffleType.OUT, false);
 
         // Act
-        List<Card> shuffled = twice.prepareDeck().getDrawOrder();
+        List<Card> first = faro.prepareDeck(new Deck()).getDrawOrder();
+        List<Card> second = faro.prepareDeck(new Deck()).getDrawOrder();
 
         // Assert
-        assertEquals(expected, shuffled);
-        assertEquals("Out Faro x2", twice.getDescription());
+        assertEquals(ShuffleType.OUT.getStrategy().shuffle(ordered), first);
+        assertEquals(first, second);
     }
 
     @Test
-    void simulationGamesOfAnOrderedFaroUseMoreShufflesUpToTheCycle() {
-        // Arrange
-        ShuffleConfiguration once = new ShuffleConfiguration(ShuffleType.OUT, 1, false);
-        ShuffleConfiguration randomStart = new ShuffleConfiguration(ShuffleType.OUT, 1, true);
-
-        // Act and Assert
-        assertEquals(3, once.forGame(2).times());
-        assertEquals(1, once.forGame(OUT_FARO_CYCLE).times());
-        assertEquals(randomStart, randomStart.forGame(5));
-    }
-
-    @Test
-    void invalidShuffleSettingsAreRejected() {
+    void randomStartIsOnlyForFaroShuffles() {
         // Act and Assert
         assertThrows(IllegalArgumentException.class,
-                () -> new ShuffleConfiguration(ShuffleType.OUT, OUT_FARO_CYCLE + 1, false));
-        assertThrows(IllegalArgumentException.class,
-                () -> new ShuffleConfiguration(ShuffleType.RANDOM, 1, true));
+                () -> new ShuffleConfiguration(ShuffleType.RANDOM, true));
     }
 
     @Test

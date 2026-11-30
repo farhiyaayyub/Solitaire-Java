@@ -62,7 +62,7 @@ public record Move(MoveType type, PileRef from, PileRef to, int count) {
         return new Move(MoveType.DRAW, PileRef.STOCK, PileRef.WASTE, count);
     }
 
-    public static Move recycle() {
-        return new Move(MoveType.RECYCLE, PileRef.WASTE, PileRef.STOCK, 1);
+    public static Move recycle(int wasteSize) {
+        return new Move(MoveType.RECYCLE, PileRef.WASTE, PileRef.STOCK, wasteSize);
     }
 }
