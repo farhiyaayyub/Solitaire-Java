@@ -21,11 +21,10 @@ public record Arguments(String deck, ShuffleType shuffle, DrawMode drawMode, int
     public static final String STANDARD_DECK = "standard";
     public static final String USAGE = "Usage: [deck=standard|<card file>] "
             + "[shuffle=random|in|out|none] [draw=1|3] [games=<count>]";
-
-    private static final String DECK = "deck";
-    private static final String SHUFFLE = "shuffle";
-    private static final String DRAW = "draw";
-    private static final String GAMES = "games";
+    public static final String DECK = "deck";
+    public static final String SHUFFLE = "shuffle";
+    public static final String DRAW = "draw";
+    public static final String GAMES = "games";
 
     public boolean isStandardDeck() {
         return STANDARD_DECK.equals(deck);

@@ -11,8 +11,8 @@ With Maven, from the project folder:
 
 ```text
 mvn package
-java -jar target/klondike-solitaire-1.0.0.jar                                  # one game, shown move by move
-java -jar target/klondike-solitaire-1.0.0.jar draw=3                           # the same with Draw 3
+java -jar target/klondike-solitaire-1.0.0.jar                                  # interactive menu
+java -jar target/klondike-solitaire-1.0.0.jar draw=3                           # one Draw 3 game, move by move
 java -jar target/klondike-solitaire-1.0.0.jar deck=input.txt shuffle=none      # play a card file as it is
 java -jar target/klondike-solitaire-1.0.0.jar shuffle=in games=100             # win rate over 100 games
 ```
@@ -20,9 +20,23 @@ java -jar target/klondike-solitaire-1.0.0.jar shuffle=in games=100             #
 On Windows without Maven, `./run.ps1` compiles and runs the program with the same arguments (for example
 `./run.ps1 games=100`), and `./demo-validation.ps1` runs every valid and invalid sample card file.
 
-### Arguments
+### Interactive menu
 
-Every argument is optional and written as `name=value`, in any order:
+Without arguments the program asks, one question at a time:
+
+1. **Deck:** `[1]` standard deck, or `[2]` card file (a wrong file name is asked again).
+2. **Shuffle:** `[1]` Random or `[2]` Perfect shuffle, then In-Faro or Out-Faro. A card file also offers `[3]` No
+   shuffle.
+3. **Draw:** `[1]` Draw 1 or `[3]` Draw 3.
+4. **Mode (standard deck):** `[1]` watch one game move by move, or `[2]` test the win rate over 1 to 100 games.
+
+After the games it asks whether to play again. Type `q` at any question to quit. The menu offers exactly the
+choices of the batch arguments below, and its answers are checked by the same `Arguments.parse()`.
+
+### Arguments (batch run)
+
+With arguments the program runs without questions. Every argument is optional and written as `name=value`, in
+any order:
 
 | Argument | Values | Default | Meaning |
 | --- | --- | --- | --- |
@@ -156,7 +170,7 @@ playing a move is one call, `source.moveTo(destination, count)`.
 
 ```text
 com/svi/solitaire/
-  Main                         entry point: reads the settings and the arguments, runs the games
+  Main                         entry point: runs the arguments as a batch, or opens the menu
   config/   GameConfig, Arguments
   enums/    Rank, Suit, DrawMode, GameStatus, PileType, MoveType, MovePriority
   model/    Card, Deck
@@ -166,7 +180,7 @@ com/svi/solitaire/
   solver/   SolitaireSolverIfc (interface) <- VisibleSolver
   shuffle/  ShuffleStrategyIfc (interface) <- RandomShuffle, NoShuffle, FaroShuffle (abstract) <- InFaroShuffle,
             OutFaroShuffle; ShuffleType, ShuffleConfiguration
-  io/       ConsoleRenderer, BoardRenderer, CardFileLoader
+  io/       ConsoleMenu, ConsoleRenderer, BoardRenderer, CardFileLoader
 ```
 
 ### Object-oriented principles
